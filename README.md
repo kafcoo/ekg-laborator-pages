@@ -19,6 +19,7 @@ Otevři [EKG laboratoř na localhostu](http://127.0.0.1:8765/). Stačí moderní
 - **Zpracování signálu.** Porovnej filtry, kroky výukové adaptace Pan–Tompkinsova detektoru a detekce metodou Hamilton. Tlačítko u detekce přenese zvolené značky do lekce HRV.
 - **HRV a optika.** Zkus chybějící R, ektopický stah, histogram, Poincarého graf a spektrum ze syntetických NN. U kamery vyber pixel a odliš měřená data od odvozené aktivace.
 - **Procvičování.** Tři neanotované proužky a 12 otázek s vysvětlením odpovědí.
+- **Otázky ke zkoušce.** Čtrnáct rozbalovacích vzorových odpovědí v češtině a angličtině v pořadí podle zkouškových okruhů. Každá odpověď odkazuje na související lekci a uvádí použité podklady.
 
 ## Kontrola a přepočet dat
 

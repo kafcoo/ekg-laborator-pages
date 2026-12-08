@@ -2,6 +2,7 @@ import { t, language, setLanguage } from "./i18n.js";
 import { canvas, colors, details, fmt, legend, plot, select, clearPlots, redrawPlots } from "./plot.js";
 import { atlas, normalCycle, sample, sinus } from "./rhythms.js";
 import { anatomy, leadNotes, acquisition, curriculum, questions } from "./lessons.js";
+import { examTopics } from "./exam.js";
 import { anatomyExplorer, mountAnatomyExplorer, tissueOverlay, tissuePlayback } from "./heart.js";
 import { renderAtlasPair } from "./atlas-comparison.js";
 import { filterLab, qrsLab, hrvLab, opticalLab } from "./labs.js";
@@ -44,6 +45,7 @@ const option = (id, text) => `<button type="button" id="${id}">${text}</button>`
 
 const pages = {
   vedeni: [t("Převodní systém"), "⌁", t("Sleduj cestu vzruchu srdcem a jeho stopu ve svodu II. Přehraj jeden srdeční cyklus nebo jej projdi krok po kroku."), conduction],
+  zkouska: [t("Otázky ke zkoušce"), "▤", t("Zkus nejdřív odpovědět vlastními slovy. Pak rozbal vzorovou odpověď nebo si téma projdi v navazující lekci."), examPage],
   atlas: [t("Atlas rytmů"), "≋", t("Vyber libovolné dva rytmy. Porovnej jejich vlny na společné ose a pak si odkryj intervaly, mechanismus a rozlišovací znaky."), rhythmAtlas],
   anatomie: [t("Anatomie a oběh"), "♡", t("Projdi cestu krve oběma polovinami srdce a sleduj, které chlopně se během cyklu otevírají."), anatomyPage],
   svody: [t("Svody a elektrická osa"), "⊕", t("Otoč elektrickým vektorem a porovnej projekce téhož stahu v šesti končetinových svodech."), leadPage],
@@ -438,6 +440,27 @@ function acquisitionPage(target) {
   $("cmrr").oninput = update;
   step(0);
   update();
+}
+
+function examPage(target) {
+  const groups = [
+    [t("Anatomie a fyziologie srdce"), examTopics.slice(0, 7)],
+    [t("Snímání a analýza srdeční činnosti"), examTopics.slice(7)],
+  ];
+  let number = 0;
+  target.innerHTML = `<div class="stack exam-topics">
+    ${groups.map(([title, topics]) => card(title, topics.map(topic => {
+      const { question, answer } = topic[language];
+      return `<details>
+        <summary>${++number}. ${question}</summary>
+        <div class="exam-answer">
+          ${answer.map(paragraph => `<p>${paragraph}</p>`).join("")}
+          <p class="source">${topic.reference} · <a href="#${topic.lesson}">${pages[topic.lesson][0]}</a></p>
+        </div>
+      </details>`;
+    }).join(""))).join("")}
+    <p class="source"><a href="https://docs.google.com/document/d/1lTwFdSu3awtTty969v8Q8Wis-IYoMk_smw9c7_-wT5E/mobilebasic">MPA-DVK – exam topics</a></p>
+  </div>`;
 }
 
 function quiz(target) {

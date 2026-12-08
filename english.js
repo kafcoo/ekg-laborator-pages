@@ -2,6 +2,10 @@
 export const english = {
   "Podklady ·": "Sources ·",
   "Převodní systém": "Cardiac conduction system",
+  "Otázky ke zkoušce": "Exam questions",
+  "Zkus nejdřív odpovědět vlastními slovy. Pak rozbal vzorovou odpověď nebo si téma projdi v navazující lekci.": "Try answering in your own words first. Then reveal the model answer or explore the related lesson.",
+  "Anatomie a fyziologie srdce": "Anatomy and physiology of the heart",
+  "Snímání a analýza srdeční činnosti": "Acquisition and analysis of cardiac activity",
   "Sleduj cestu vzruchu srdcem a jeho stopu ve svodu II. Přehraj jeden srdeční cyklus nebo jej projdi krok po kroku.": "Follow the electrical impulse through the heart and see how it appears in lead II. Play one cardiac cycle or explore it step by step.",
   "Atlas rytmů": "Rhythm atlas",
   "Porovnej výukový rytmus se sinusovou referencí. Nejdřív si všimni polohy vln a pravidelnosti, pak odkryj vysvětlení.": "Compare a teaching example with a sinus rhythm reference. Look at wave positions and regularity, then reveal the explanation.",
