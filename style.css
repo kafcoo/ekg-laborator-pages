@@ -129,6 +129,11 @@ details + details { margin-top: .5rem; }
 summary { cursor: pointer; font-weight: 700; }
 details p { margin: .55rem 0 .2rem; }
 .details-grid details + details { margin-top: 0; }
+.exam-topics details { padding-block: 0; }
+.exam-topics summary { padding-block: .8rem; }
+.exam-answer { max-width: 76ch; padding-bottom: .85rem; }
+.exam-answer p { margin: 0 0 .75rem; }
+.exam-answer .source { margin: 1rem 0 0; }
 .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: .55rem; margin: .7rem 0; }
 .metric { background: var(--plot); border: 1px solid var(--line); border-radius: 8px; padding: .6rem .75rem; }
 .metric strong { display: block; color: var(--accent); font-size: 1.28rem; font-variant-numeric: tabular-nums; }
