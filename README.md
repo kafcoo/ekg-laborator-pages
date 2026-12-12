@@ -38,3 +38,11 @@ Hodnocení se ukládá jen v tomto prohlížeči a sdílí se mezi češtinou a 
 Na grafech s odečtem vyber dva body kliknutím nebo šipkami a klávesou Enter. Δ udává časový odstup. Klávesa Esc měření smaže. V optické laboratoři vybere kliknutí do stopy konkrétní snímek. Grafy s odlišnými časovými základnami se měří samostatně.
 
 Kontroly vizualizací spustíš příkazy `node verify-visual.mjs cs` a `node verify-visual.mjs en`. Pro kontrolu rozhraní po buildu spusť `node verify-browser.cjs` s dostupným balíčkem playwright-core a odpovídajícím WebKitem. Volitelná proměnná DVK_SCREENSHOTS určuje existující složku pro kontrolní snímky.
+
+## Anatomické mapy a snímání
+
+- V mapě vedení vyber zkratku v řezu nebo název dráhy. Čas se posune na odpovídající část modelového EKG. LAF a LPF jsou přední a zadní fascikl levého raménka. Schéma promítá různé anatomické roviny do jednoho pohledu.
+- V anatomii spusť cyklus nebo zvol konkrétní cestu krve. Čísla propojují symboly chlopní s přehledem jejich stavu. Znázorněný žilní návrat a délky fází jsou zjednodušené.
+- Ve svodech si přepni IEC a AHA, porovnej kladné a záporné vstupy a procvič všech deset míst na mapě. Rozhodující je kód elektrody.
+- V simulátoru snímání porovnej vliv DRL, CMRR, nevyvážení vstupů a posunu výstupní reference. Schéma je idealizovaný model pro 50 Hz. Hodnoty ukazují chování modelu a nejsou specifikací zdravotnického přístroje.
+- V detekci QRS mění posuvník toleranci při párování značek od 0 do 200 ms. Výchozí hodnota je 100 ms. Detektory samotné ani předané RR intervaly tím neměníš.

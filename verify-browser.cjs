@@ -84,7 +84,59 @@ for(const [width,lang] of [[360,'cs'],[768,'en'],[1440,'cs'],[360,'en'],[768,'cs
    await page.click('#quiz-form button');
    assert.ok(await page.textContent('#quiz-score'));
   }
+  if(name==='anatomie'){
+   for(const [phase,active] of ['0134','03','0235','03'].entries()){
+     await page.selectOption('#valves',String(phase));
+     assert.equal(await page.locator('[data-flow-route][data-active]').evaluateAll(els=>els.map(e=>e.dataset.flowRoute).join('')),active);
+     assert.equal(await page.locator('[data-flow-valve][data-open]').count(),phase%2===0?2:0);
+   }
+   await page.click('.flow-route-picker summary');
+   await page.click('[data-flow-pick="4"]');
+   assert.equal(await page.inputValue('#valves'),'0');
+   assert.equal(await page.locator('[data-flow-route][data-active]').count(),1);
+   await page.click('[data-flow-play]');
+   await page.waitForFunction(()=>Number(document.querySelector('#flow-position').value)>0);
+   await page.click('[data-flow-play]');
+   await page.uncheck('[data-flow-labels]');
+   assert.ok(await page.locator('.flow-labels').isHidden());
+  }
+  if(name==='svody'){
+   await page.selectOption('#electrode-system','AHA');
+   await page.selectOption('#electrode-lead','III');
+   assert.equal(await page.inputValue('#lead-active'),'III');
+   await page.selectOption('#electrode-lead','V5');
+   assert.equal(await page.locator('.electrode-pin-linked').count(),4);
+   await page.click('.electrode-practice-toggle');
+   for(let i=0;i<10;i++){
+    const code=(await page.textContent('.electrode-prompt')).match(/\b(RA|RL|LA|LL|V[1-6])\b/)[0];
+    await page.click('[data-electrode="'+code+'"]');
+    await page.click('.electrode-next');
+   }
+   assert.match(await page.textContent('.electrode-prompt'),/10 .*10/);
+   await page.click('.electrode-practice-toggle');
+  }
+  if(name==='snimani'){
+   for(const preset of ['common','electrodes','virtual','standard'])await page.click('[data-acq-experiment="'+preset+'"]');
+   await page.uncheck('#acq-sim-drl');
+   assert.equal(await page.textContent('#acq-sim-loop-body'),'30 mV');
+   await page.check('#acq-sim-drl');
+   assert.equal(await page.textContent('#acq-sim-loop-body'),'3 mV');
+   await page.selectOption('#acq-sim-window','qrs');
+   await page.locator('#acq-sim-body').press('Enter');
+   assert.match(await page.textContent('#acq-sim-output + .plot-readout'),/Δ/);
+  }
   if(name==='vedeni'){
+   for(let i=0;i<9;i++){
+    await page.click('[data-wire="'+i+'"]');
+    assert.equal(await page.locator('[data-node].lit').count(),1);
+    assert.doesNotMatch(await page.textContent('#wire-info'),/M\d{2,}|undefined/);
+   }
+   await page.uncheck('#show-pathway');
+   assert.ok(await page.locator('#wire-paths').isHidden());
+   await page.click('[data-wire="5"]');
+   assert.equal(await page.inputValue('#clock'),'284');
+   await page.click('#play');
+   await page.waitForFunction(()=>Number(document.querySelector('#clock').value)>300);
 
    await page.click('#next');await page.click('#restart');
    assert.equal(await page.inputValue('#clock'),'0');
@@ -110,6 +162,10 @@ for(const [width,lang] of [[360,'cs'],[768,'en'],[1440,'cs'],[360,'en'],[768,'cs
   }
   if(name==='detekce'){
    await page.waitForSelector('#qrs-in[data-reading]');
+   await page.locator('#qrs-tolerance').press('Home');
+   assert.match(await page.textContent('#qrs-metrics'),/±0 ms/);
+   await page.click('#qrs-default');
+   assert.match(await page.textContent('#qrs-metrics'),/±100 ms/);
    await page.evaluate(()=>document.querySelectorAll('#qrs-jumps button').forEach(b=>b.click()));
   }
   if(name==='filtrace'){await page.selectOption('#filter-mode','causal');await page.waitForSelector('#filter-difference[data-reading]');}

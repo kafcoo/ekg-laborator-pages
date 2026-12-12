@@ -183,6 +183,7 @@ export function bounds(series, padding = .07) {
 // Compare only records that share an actual time base.
 function timeGroup(id) {
   if (/^(case-|ref-)\d+$|^ladder$/.test(id)) return "atlas";
+  if (/^acq-sim-(body|inputs|difference|output)$/.test(id)) return "acquisition";
   if (/^filter-(full|zoom|difference)$/.test(id)) return "filter";
   if (/^qrs-(in|mid)$/.test(id)) return "qrs";
   if (["hrv-r","tachogram"].includes(id)) return "rr";
@@ -197,7 +198,7 @@ export function plotX(el,clientX) {
 }
 function enableReading(el) {
   const group = timeGroup(el.id);
-  if (!["atlas","filter","qrs","rr","artifact-plot","adaptive-plot","amp","projection","cycle"].includes(group)) return;
+  if (!["atlas","filter","qrs","rr","acquisition","artifact-plot","adaptive-plot","amp","projection","cycle"].includes(group)) return;
   if (el.dataset.reading) return;
   el.dataset.reading = "true";
   const help = language==="en" ? "Move or use ← →. Click or press Enter twice for Δ. Esc clears." :
@@ -246,7 +247,7 @@ function reading(el,options,mark) {
     mark(x,colors.blue);
     parts.push((unit?"t = ":"#")+fmt(unit?x:Math.round(x),3)+unit);
     if(!options.yNames) for(const {values,times,start=0,step=1,dashed} of options.series){
-      if(dashed || values.length<2) continue;
+      if((dashed && group!=="acquisition") || values.length<2 || (group==="acquisition" && values.length===2)) continue;
       let i=Math.round((x-start)/step);
       if(times){
         if(x<times[0] || x>times.at(-1)) continue;

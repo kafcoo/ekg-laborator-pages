@@ -100,3 +100,26 @@ for (const [i,row] of guide.entries()) {
 close(timeStats([800,850,800,850]).rmssd,50);
 assert.ok(Math.abs(Math.cos((-30-60)*Math.PI/180))<1e-12);
 console.log("Ověřeno 14 dvojjazyčných otázek, lekce, doplňující úlohy a příklady.");
+
+const {acquisitionSnapshot} = await import("./acquisition.js");
+const {electrodeLeads} = await import("./electrodes.js");
+const preset = {hum:50,mismatch:2,cmrr:60,gain:500,drl:false,center:true};
+const open = acquisitionSnapshot(preset);
+const closed = acquisitionSnapshot({...preset,drl:true});
+close(open.bodyPeak,50);
+close(closed.bodyPeak,5);
+close(closed.conversionPeak,.1);
+close(closed.amplifierPeak,.005);
+closed.plus.forEach((v,i)=>{
+  close((v+closed.minus[i])/2,closed.body[i]);
+  close(v-closed.minus[i],closed.differential[i]);
+  assert.ok(closed.output[i]>=0 && closed.output[i]<=3.3);
+});
+const baseline = {...preset,hum:0,gain:800};
+assert.ok(acquisitionSnapshot({...baseline,center:false}).clipped>0);
+assert.equal(acquisitionSnapshot(baseline).clipped,0);
+assert.deepEqual(electrodeLeads.II,["LL",["RA"]]);
+for(let i=1;i<=6;i++)assert.deepEqual(electrodeLeads["V"+i],["V"+i,["RA","LA","LL"]]);
+assert.equal(matchPeaks([100],[200],99).pairs.length,0);
+assert.equal(matchPeaks([100],[200],100).pairs.length,1);
+console.log("Ověřeno DRL, vstupy, saturace, zapojení svodů a tolerance QRS.");

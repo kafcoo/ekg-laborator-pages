@@ -1,59 +1,5 @@
 import { t } from "./i18n.js";
 
-const atrialAreas = [
-  "M93 105C99 67 130 58 155 66C174 71 184 88 194 104L181 142C157 135 130 135 103 148Z",
-  "M195 105C221 81 263 76 285 94C296 103 303 120 306 134C260 130 232 137 204 153Z",
-];
-const ventricularArea = "M103 151C136 137 165 139 192 156C224 131 266 130 307 139C308 185 282 228 251 265C235 282 221 289 207 277C167 248 115 205 103 151Z";
-
-function activationCells() {
-  const cells = [];
-  const step = 8;
-  for (let y = 65; y <= 150; y += step) {
-    for (let x = 91; x <= 311; x += step) {
-      const side = x < 195 ? 0 : 1;
-      const distance = side === 0 ? Math.hypot(x - 131, y - 89) : Math.hypot(x - 218, (y - 100) * 1.3);
-      const start = side === 0 ? 120 + distance * .81 : 147 + distance * .62;
-      cells.push({ x, y, start: Math.min(205, start), recovery: 272 + distance * .31, layer: side });
-    }
-  }
-  const origins = [[203, 177, 280], [211, 225, 299], [175, 210, 304], [250, 225, 310]];
-  for (let y = 137; y <= 287; y += step) {
-    for (let x = 99; x <= 313; x += step) {
-      const start = Math.min(...origins.map(([sx, sy, delay]) => delay + Math.hypot((x - sx) * .9, y - sy) * .77));
-      const depth = Math.max(0, 53 - Math.abs(x - 207));
-      const recovery = 452 + depth * 1.8 + Math.abs(241 - y) * .64;
-      cells.push({ x, y, start: Math.min(369, start), recovery, layer: 2 });
-    }
-  }
-  return cells;
-}
-
-const cells = activationCells();
-const cellMarkup = cell => `<circle cx="${cell.x}" cy="${cell.y}" r="2.3"/>`;
-
-export function tissueOverlay() {
-  return `<defs>
-    ${[...atrialAreas, ventricularArea].map((path, i) => `<clipPath id="tissue-region-${i}"><path d="${path}"/></clipPath>`).join("")}
-  </defs>
-  <g id="tissue-layer" aria-hidden="true">
-    ${[0, 1, 2].map(layer => `<g clip-path="url(#tissue-region-${layer})">${cells.filter(cell => cell.layer === layer).map(cellMarkup).join("")}</g>`).join("")}
-  </g>`;
-}
-
-export function tissuePlayback(layer) {
-  const ordered = [0, 1, 2].flatMap(group => cells.filter(cell => cell.layer === group));
-  const dots = [...layer.querySelectorAll("circle")];
-  return time => {
-    ordered.forEach(({ start, recovery }, i) => {
-      const state = time < start || time >= recovery + 12 ? ""
-        : time < start + 15 ? "wave-front"
-        : time < recovery ? "wave-active" : "wave-recovery";
-      if (dots[i].getAttribute("class") !== state) dots[i].setAttribute("class", state);
-    });
-  };
-}
-
 // Front-facing cutaway. The right heart appears on the viewer's left.
 const cutaway = { width: 533, height: 641 };
 const chambers = [

@@ -1,4 +1,4 @@
-import { t } from "./i18n.js";
+import { language, t } from "./i18n.js";
 import { average, cumulative, longIntervals, matchPeaks, timeStats, welch } from "./analysis.js";
 import { bounds, canvas, colors, details, fmt, legend, metric, plot, plotX, select } from "./plot.js";
 import { filterNotes, hrvNotes, opticalNotes } from "./lessons.js";
@@ -211,6 +211,9 @@ const qrsStages = {
 };
 
 export async function qrsLab(target) {
+  const toleranceControls = language==="en"
+    ? ["Pairing tolerance","Keep the detections fixed and shorten the allowed time difference. Which algorithm loses matches first?","Restore ±100 ms"]
+    : ["Tolerance párování","Značky detektorů zůstanou stejné. Zkrať povolený časový rozdíl a sleduj, který algoritmus začne ztrácet shody jako první.","Obnovit ±100 ms"];
   target.innerHTML = t`<div class="stack"><section class="card">
     <div class="controls">${select("qrs-source",t("Záznam"), [["noisy",t("Syntetický · s rušením")],["synth",t("Syntetický · čistý")],...options(segments)])}
     ${select("qrs-stage", t("Krok"), options(qrsStages))}
@@ -223,12 +226,20 @@ export async function qrsLab(target) {
     <p class="callout" id="qrs-copy"></p><p class="source" id="qrs-delay"></p>
     <div class="controls" id="qrs-jumps"></div>
     <p id="qrs-event" class="callout" aria-live="polite" hidden></p></div></section>
-    <section class="card"><h2>Porovnání detekcí v celém zvoleném úseku</h2><div id="qrs-metrics"></div>
+    <section class="card"><h2>Porovnání detekcí v celém zvoleném úseku</h2><div class="controls"><label for="qrs-tolerance">${toleranceControls[0]} <output id="qrs-window"></output></label>
+    <button id="qrs-default">${toleranceControls[2]}</button></div>
+    <input type="range" id="qrs-tolerance" min="0" max="200" value="100" step="1">
+    <p class="muted">${toleranceControls[1]}</p><div id="qrs-metrics" aria-live="polite"></div>
     ${details(t("Jak se počítají metriky"), t("Značky se procházejí v časovém pořadí. První dostupná dvojice do ±100 ms vytvoří pár (TP). Obě její značky se už znovu nepoužijí. Nespárovaná referenční značka je FN, nespárovaná detekce je FP. Citlivost (Se) je TP/(TP+FN), PPV je TP/(TP+FP). Tolerance určuje, které dvojice počítáme jako shodu, a nezaručuje přesnou lokalizaci vrcholu R. U neanotovaného měření můžeme posoudit shodu detektorů."))}
     ${details(t("Zpoždění a původ implementací"), t("Pan–Tompkins je výuková adaptace na 1 000 Hz s jedním rozhodovacím kanálem. Nepřebírá kompletní dvojí sadu prahů ani všechny kroky původního algoritmu. Úvodní odhad prahu používá prvních 2,4 s. Druhý detektor je Hamilton z místní knihovny py-ecg-detectors. Po rozhodnutí oba lokalizují dominantní absolutní výchylku v okolí kandidáta na pomocném bezfázově filtrovaném EKG. Na časné špičce po startu je méně kontextu."))}
     ${source(t('R detectors, s. 8–44 · r_detecting.ipynb · qrs_detection_colab.ipynb · <a href="https://pubmed.ncbi.nlm.nih.gov/3997178/">Pan a Tompkins, 1985</a>'))}</section></div>`;
   const $ = id => target.querySelector("#" + id);
   const input = $("qrs-source"), slider = $("qrs-position"), stage = $("qrs-stage");
+  const windowSize = $("qrs-tolerance");
+  const pair = (a,b)=>matchPeaks(a,b,Number(windowSize.value));
+  const toleranceText = text => text.replace(/±100/g, "±"+windowSize.value);
+  const formula = $("qrs-metrics").nextElementSibling.querySelector("p");
+  const defaultFormula = formula.textContent;
   let current, offset = 0, request = 0, picked = null;
   const display = () => {
     if (!current) return;
@@ -263,7 +274,7 @@ export async function qrsLab(target) {
       ? current.search.map(index => ({ time: offset + index / 1000, color: colors.alternate, label: t("Dohledáno") }))
       : marks(current.panLag, colors.gold, 0);
     plot($("qrs-mid"), { series, x, y: bounds(series.map(s => s.values)), yLabel: unit, events });
-    const missed = current.ref ? matchPeaks(current.ref, current.pan).missed : [];
+    const missed = current.ref ? pair(current.ref, current.pan).missed : [];
     $("qrs-copy").textContent = text + (field === "search" ? t` V celém tomto úseku dohledáno ${current.search.length} kandidátů.` : "");
     const delays = current.panLag.flatMap(candidate => {
       const nearest = current.pan.reduce((best, item) => Math.abs(item - candidate) < Math.abs(best - candidate) ? item : best, Infinity);
@@ -313,20 +324,22 @@ export async function qrsLab(target) {
     $("qrs-jumps").append(group);
   };
   const score = () => {
+    $("qrs-window").value = "±"+windowSize.value+" ms";
+    formula.textContent = toleranceText(defaultFormula);
     $("qrs-jumps").replaceChildren();
     jumpGroup(t("Prohlédnout dohledaný kandidát"), current.search, "search",
       () => t("Pan–Tompkins se ke kandidátovi vrátil při dlouhé mezeře. Ve spodním grafu porovnej kandidáta s nižším prahem pro zpětné dohledání."));
     if (!current.ref) {
-      const { pairs, falsePositives, missed } = matchPeaks(current.pan, current.ham);
-      const unmatched = () => t("Druhý detektor nemá spárovanou značku v toleranci ±100 ms. Bez referenční anotace zkontroluj tvar signálu v okolí značky.");
+      const { pairs, falsePositives, missed } = pair(current.pan, current.ham);
+      const unmatched = () => toleranceText(t("Druhý detektor nemá spárovanou značku v toleranci ±100 ms. Bez referenční anotace zkontroluj tvar signálu v okolí značky."));
       jumpGroup(t("Ukázat značku pouze od Pan–Tompkins"), missed, "mwi", unmatched);
       jumpGroup(t("Ukázat značku pouze od Hamiltona"), falsePositives, "mwi", unmatched);
-      $("qrs-metrics").innerHTML = t`<p>Měření bez referenčních anotací. Jde o shodu algoritmů v toleranci ±100 ms.</p><div class="metrics">
-        ${metric(t("Páry"), pairs.length)}${metric(t("Pouze Pan–Tompkins"), missed.length)}${metric(t("Pouze Hamilton"), falsePositives.length)}</div>`;
+      $("qrs-metrics").innerHTML = toleranceText(t`<p>Měření bez referenčních anotací. Jde o shodu algoritmů v toleranci ±100 ms.</p><div class="metrics">
+        ${metric(t("Páry"), pairs.length)}${metric(t("Pouze Pan–Tompkins"), missed.length)}${metric(t("Pouze Hamilton"), falsePositives.length)}</div>`);
       return;
     }
-    const panMatch = matchPeaks(current.ref, current.pan);
-    const hamMatch = matchPeaks(current.ref, current.ham);
+    const panMatch = pair(current.ref, current.pan);
+    const hamMatch = pair(current.ref, current.ham);
     const allMissed = [...new Set([...panMatch.missed, ...hamMatch.missed])].sort((a, b) => a - b);
     const allFalse = [...new Set([...panMatch.falsePositives, ...hamMatch.falsePositives])].sort((a, b) => a - b);
     const algorithms = (index, key) =>
@@ -337,13 +350,13 @@ export async function qrsLab(target) {
       t`${algorithms(index, "missed")} · žádná detekce se nespárovala s touto referenční značkou. Ověř v integračním grafu, zda je odezva slabá, nebo posunutá.`);
     jumpGroup(t("Falešná detekce (FP)"), allFalse, "mwi", index =>
       t`${algorithms(index, "falsePositives")} · tato detekce se nespárovala s žádnou dostupnou referenční značkou. Porovnej okolní vlny a rušení s tvarem správně nalezeného QRS.`);
-    $("qrs-metrics").innerHTML = t`<p>Syntetická úloha · ${current.ref.length} známých pozic · tolerance ±100 ms</p><div class="table-wrap"><table>
+    $("qrs-metrics").innerHTML = toleranceText(t`<p>Syntetická úloha · ${current.ref.length} známých pozic · tolerance ±100 ms</p><div class="table-wrap"><table>
       <thead><tr><th>Detektor</th><th>TP</th><th>FP</th><th>FN</th><th>Se</th><th>PPV</th></tr></thead><tbody>
       ${[["Pan–Tompkins", current.pan], ["Hamilton", current.ham]].map(([name, values]) => {
-        const { pairs, falsePositives, missed } = matchPeaks(current.ref, values);
+        const { pairs, falsePositives, missed } = pair(current.ref, values);
         const tp = pairs.length;
         return `<tr><td>${name}</td><td>${tp}</td><td>${falsePositives.length}</td><td>${missed.length}</td><td>${pct(100 * tp / current.ref.length)}</td><td>${pct(100 * tp / values.length)}</td></tr>`;
-      }).join("")}</tbody></table></div>`;
+      }).join("")}</tbody></table></div>`);
   };
   const update = async () => {
     const id = input.value, nonce = ++request;
@@ -374,6 +387,13 @@ export async function qrsLab(target) {
       if (nonce === request) report(target, error);
     }
   };
+  windowSize.oninput = () => {
+    picked=null;
+    if(current) {score(); display();}
+  };
+  $("qrs-default").onclick = () => {windowSize.value=100; windowSize.oninput();};
+  windowSize.oninput();
+  $("qrs-window").value = "±100 ms";
   input.onchange = update;
   stage.onchange = slider.oninput = display;
   $("to-hrv").onclick = () => {
