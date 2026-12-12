@@ -118,7 +118,7 @@ export function anatomyExplorer() {
     <p class="muted">Vyber bod v řezu srdcem nebo název v seznamu. Model se přiblíží na vybranou část.</p>
     <div class="anatomy-layout">
       <div class="anatomy-stage">
-        <svg id="anatomy-map" viewBox="0 0 ${cutaway.width} ${cutaway.height}" role="group" aria-label="Řez srdcem s interaktivními body">
+        <svg id="anatomy-map" viewBox="0 0 ${cutaway.width} ${cutaway.height}" role="group" aria-label="${t("Řez srdcem s interaktivními body")}">
           <g class="anatomy-camera">
             <image href="assets/heart-cutaway.svg" width="${cutaway.width}" height="${cutaway.height}" class="anatomy-art" aria-hidden="true"/>
             ${[...vessels, ...chambers, ...walls, ...valves].map(anatomyShape).join("")}

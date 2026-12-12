@@ -1,4 +1,4 @@
-import { t, numberLocale } from "./i18n.js";
+import { language, t, numberLocale } from "./i18n.js";
 export const colors = {
   accent: "var(--accent)", alternate: "var(--chart-alt)", blue: "var(--chart-blue)",
   gold: "var(--chart-gold)", gray: "var(--muted)",
@@ -21,6 +21,7 @@ export function redrawPlots() {
 export function clearPlots() {
   observer?.disconnect();
   plots.clear();
+  cursors.clear();
 }
 
 function ticks(min, max, target) {
@@ -42,7 +43,9 @@ export function plot(el, config) {
     }
   });
   if (!plots.has(el)) observer.observe(el);
+  if (!el.isConnected) return;
   plots.set(el, config);
+  enableReading(el);
   draw(el, config);
 }
 
@@ -159,6 +162,7 @@ function draw(el, options) {
   for (const v of ys) ctx.fillText(yNames?.[v] ?? fmt(v, 5), left - 5, py(v));
   ctx.textAlign = "center";
   for (const t of xs) ctx.fillText(fmt(t, 3), px(t), bottom + 11);
+  reading(el,options,(v,color)=>line(px(v),top,px(v),bottom,color));
   ctx.fillText(xLabel, (left + right) / 2, height - 8);
 }
 
@@ -174,4 +178,83 @@ export function bounds(series, padding = .07) {
   if (!Number.isFinite(min)) return [-1, 1];
   const margin = (max - min || 1) * padding;
   return [min - margin, max + margin];
+}
+
+// Compare only records that share an actual time base.
+function timeGroup(id) {
+  if (/^(case-|ref-)\d+$|^ladder$/.test(id)) return "atlas";
+  if (/^filter-(full|zoom|difference)$/.test(id)) return "filter";
+  if (/^qrs-(in|mid)$/.test(id)) return "qrs";
+  if (["hrv-r","tachogram"].includes(id)) return "rr";
+  return id;
+}
+const cursors = new Map();
+export function plotX(el,clientX) {
+  const {x,yNames} = plots.get(el);
+  const left = yNames ? 72 : 55;
+  const fraction = (clientX-el.getBoundingClientRect().left-left)/(el.clientWidth-left-13);
+  return x[0]+Math.min(1,Math.max(0,fraction))*(x[1]-x[0]);
+}
+function enableReading(el) {
+  const group = timeGroup(el.id);
+  if (!["atlas","filter","qrs","rr","artifact-plot","adaptive-plot","amp","projection","cycle"].includes(group)) return;
+  if (el.dataset.reading) return;
+  el.dataset.reading = "true";
+  const help = language==="en" ? "Move or use ← →. Click or press Enter twice for Δ. Esc clears." :
+    "Pohyb nebo ← →. Dva kliky či dva stisky Enter změří Δ. Esc zruší měření.";
+  const out = document.createElement("div");
+  out.className="plot-readout";
+  out.textContent=help;
+  el.after(out);
+  el.tabIndex=0;
+  el.title=help;
+  function show(x, pin=false) {
+    const state = cursors.get(group) ?? {};
+    if (x==null) cursors.delete(group);
+    else {
+      state.x=x;
+      if(pin) {
+        if(state.a==null || state.b!=null) {state.a=x;state.b=null;}
+        else state.b=x;
+      }
+      cursors.set(group,state);
+    }
+    for (const [other,config] of plots) if (timeGroup(other.id)===group) draw(other,config);
+  }
+  el.addEventListener("pointermove",e=>show(plotX(el,e.clientX)));
+  el.addEventListener("click",e=>show(plotX(el,e.clientX),true));
+  el.addEventListener("keydown",e=>{
+    const {x}=plots.get(el), current=cursors.get(group)?.x ?? x[0];
+    const step = group==="opt-trace"?1:(x[1]-x[0])/(e.shiftKey?20:500);
+    if(e.key==="Escape") show(null);
+    else if(e.key==="Enter") show(current,true);
+    else if(e.key==="ArrowLeft" || e.key==="ArrowRight") show(Math.min(x[1],Math.max(x[0],current+(e.key==="ArrowLeft"?-step:step))));
+    else return;
+    e.preventDefault();
+  });
+}
+function reading(el,options,mark) {
+  if (!el.dataset.reading) return;
+  const group=timeGroup(el.id), state=cursors.get(group), out=el.nextElementSibling;
+  if (!state) {out.textContent=el.title;return;}
+  const {a,b,x}=state, inside=v=>v>=options.x[0] && v<=options.x[1];
+  if(inside(a)) mark(a,colors.gold);
+  if(inside(b)) mark(b,colors.gold);
+  const unit=group==="opt-trace"?"":" s";
+  const parts=[];
+  if(inside(x)) {
+    mark(x,colors.blue);
+    parts.push((unit?"t = ":"#")+fmt(unit?x:Math.round(x),3)+unit);
+    if(!options.yNames) for(const {values,times,start=0,step=1,dashed} of options.series){
+      if(dashed || values.length<2) continue;
+      let i=Math.round((x-start)/step);
+      if(times){
+        if(x<times[0] || x>times.at(-1)) continue;
+        i=times.reduce((best,v,j)=>Math.abs(v-x)<Math.abs(times[best]-x)?j:best,0);
+      }
+      if(Number.isFinite(values[i])) parts.push(fmt(values[i],3)+" "+((options.yLabel??"[mV]").match(/\[(.+?)\]/)?.[1]??""));
+    }
+  }
+  if(a!=null) parts.push("A = "+fmt(a,3)+unit,"Δ = "+fmt(Math.abs((b??x)-a),3)+unit);
+  out.textContent=parts.join("  ·  ")||el.title;
 }

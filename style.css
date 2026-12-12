@@ -183,6 +183,8 @@ footer { margin-top: 1.4rem; border-top: 1px solid var(--line); padding-top: .85
 .chain li + li { border-left: 2px solid var(--accent); }
 .controls > *, .controls label > select { max-width: 100%; min-width: 0; }
 .controls input[type=checkbox] { flex: none; }
+.jump-group { display: inline-flex; align-items: center; gap: .3rem; flex-wrap: wrap; }
+.jump-group > span { font-size: .88rem; font-variant-numeric: tabular-nums; padding-inline: .15rem; }
 @media (max-width: 480px) {
   #case { width: 100%; }
   label[for="case"] { width: 100%; }
@@ -298,3 +300,42 @@ footer { margin-top: 1.4rem; border-top: 1px solid var(--line); padding-top: .85
 @media (max-width: 630px) {
   .atlas-trace { grid-template-rows: auto auto; }
 }
+
+.q-progress,.q-bar { display:flex; flex-wrap:wrap; gap:.5rem 1.25rem; font-size:.9rem }
+.q-bar { height:7px; border-radius:9px; overflow:hidden; gap:0; margin:.8rem 0 1.1rem }
+[data-level="0"] { --level:var(--muted) }
+[data-level="1"],[data-mark="1"] { --level:var(--accent) }
+[data-level="2"],[data-mark="2"] { --level:var(--chart-gold) }
+[data-level="3"],[data-mark="3"] { --level:var(--chart-blue) }
+.q-bar i { background:var(--level) }
+.q-progress b,.q-state,.ratings button[aria-pressed=true] { color:var(--level) }
+.ratings button[aria-pressed=true] { border-color:currentColor }
+.ratings button[aria-pressed=true]::before { content:"✓ " }
+.q-state { display:inline-block; margin-left:.5rem; font-weight:500 }
+.q-num { color:var(--accent); margin-right:.65rem; font-variant-numeric:tabular-nums }
+.q-body { padding:.35rem 0 .75rem; min-width:0; overflow-wrap:anywhere }
+.q-body details { margin:0; border-left:3px solid var(--line); padding-left:.9rem }
+.q-body details[open] { border-left-color:var(--accent) }
+.q-body p { max-width:76ch }
+.q-actions { margin-top:1rem }
+.exam-topics [data-q] { scroll-margin-top:1rem }
+@media(prefers-reduced-motion:reduce){ * {scroll-behavior:auto!important; transition:none!important; animation:none!important} }
+.plot-readout { font-size:.8rem; color:var(--muted); font-variant-numeric:tabular-nums; margin:.3rem 0 .65rem; line-height:1.45 }
+canvas[data-reading] { cursor:crosshair }
+.q-body > details + details { margin-top:.4rem }
+.q-body > details[open] { padding-bottom:.8rem }
+.q-body > details[open] > summary { color:var(--accent) }
+.q-body > details[open] > p:first-of-type { margin-top:0 }
+.q-body > details.ev[open] { padding-bottom:0 }
+@media(max-width:520px) {
+  .exam-topics .card { padding:.75rem }
+  .exam-topics [data-q] { padding-inline:.55rem }
+  .q-body > details { padding-inline:.55rem }
+  .q-body > details.ev { padding-inline:.3rem }
+  .q-progress { display:grid; grid-template-columns:1fr 1fr }
+}
+.atlas-trace { grid-template-columns:minmax(0,1fr) }
+.atlas-trace h3, #rhythm-explanation, #ladder-panel { overflow-wrap:anywhere; hyphens:auto }
+.atlas-selectors label { grid-template-columns:minmax(0,1fr) }
+.atlas-selectors select { text-overflow:ellipsis; overflow:hidden }
+.atlas-selectors label { overflow:clip; overflow-clip-margin:4px }

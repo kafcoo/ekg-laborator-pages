@@ -1,6 +1,6 @@
 import { t } from "./i18n.js";
 import { average, cumulative, longIntervals, matchPeaks, timeStats, welch } from "./analysis.js";
-import { bounds, canvas, colors, details, fmt, legend, metric, plot, select } from "./plot.js";
+import { bounds, canvas, colors, details, fmt, legend, metric, plot, plotX, select } from "./plot.js";
 import { filterNotes, hrvNotes, opticalNotes } from "./lessons.js";
 import { ecg, normalCycle, sample, sinus } from "./rhythms.js";
 
@@ -45,9 +45,54 @@ const filters = {
   bad: [t("Horní propust · 5 Hz"), t("Nevhodná volba pro zachování morfologie. Silně zasahuje do pomalejších částí EKG, včetně ST a T. V detailu porovnej průběh krátce za komplexem.")],
 };
 
+// [b0, b1, b2, a1, a2] from the Butterworth SOS designs in prepare_data.py.
+const filterSections = {
+  hp: [
+    [.9959037221384247, -1.9918074442768494, .9959037221384247, -1.9942020618642575, .9942119028974503],
+    [1, -2, 1, -1.997588562550215, .9975984202951876],
+  ],
+  notch: [
+    [.9760157392943771, -1.85652890401622, .9760157392943769, -1.8896146792172195, .9878748722714993],
+    [1, -1.9021505794142428, 1, -1.8917269315281264, .9879949620079883],
+    [1, -1.9021505794142428, 1, -1.8908514634624487, .9910331479054232],
+    [1, -1.9021505794142428, 1, -1.896548069620061, .9912740584817218],
+    [1, -1.9021505794142428, 1, -1.895190156061556, .996692388087686],
+    [1, -1.9021505794142428, 1, -1.902794936650358, .9968134980394372],
+  ],
+  lp: [
+    [.00003123897691708264, .00006247795383416528, .00003123897691708264, -1.7259333950369407, .7474473719077911],
+    [1, 2, 1, -1.863800492075235, .8870329996526946],
+  ],
+  bp: [
+    [.000012059765936117237, .000024119531872234474, .000012059765936117237, -1.7888736861423444, .8018945800298458],
+    [1, 2, 1, -1.8978713822147733, .9127524660405495],
+    [1, -2, 1, -1.9939929709654616, .9940037119883895],
+    [1, -2, 1, -1.9976750309016806, .9976850231154755],
+  ],
+  bad: [
+    [.9597822300872386, -1.9195644601744772, .9597822300872386, -1.9426382305401135, .9435972784703671],
+    [1, -2, 1, -1.975269634851873, .9762447923594398],
+  ],
+};
+
+function filterForward(values, kind) {
+  return filterSections[kind].reduce((input, [b0, b1, b2, a1, a2]) => {
+    // Initialize each section at the steady state for its first input sample.
+    const dc = input[0] * (b0 + b1 + b2) / (1 + a1 + a2);
+    let z1 = dc - b0 * input[0], z2 = b2 * input[0] - a2 * dc;
+    return input.map(value => {
+      const output = b0 * value + z1;
+      z1 = b1 * value - a1 * output + z2;
+      z2 = b2 * value - a2 * output;
+      return output;
+    });
+  }, values);
+}
+
 export async function filterLab(target) {
   target.innerHTML = t`<div class="stack"><section class="card">
-    <div class="controls">${select("filter-section", t("Úsek"), options(segments))} ${select("filter-kind", t("Filtr"), options(filters))}</div>
+    <div class="controls">${select("filter-section", t("Úsek"), options(segments))} ${select("filter-kind", t("Filtr"), options(filters))}
+    ${select("filter-mode", t("Průchod filtrem"), [["zero", t("Vpřed i vzad")], ["causal", t("Pouze vpřed")]])}</div>
     <p data-status role="status">Načítám měření…</p>
     <div id="filter-ready" hidden><p class="muted" id="filter-range"></p>${canvas("filter-full", t("Vstupní a filtrovaný signál na společné časové ose"), "tall")}
     ${legend([[colors.alternate, t("Vstup")], [colors.accent, t("Výstup při stejném měřítku")]])}
@@ -55,7 +100,11 @@ export async function filterLab(target) {
     <label for="filter-position">Začátek detailu <output id="filter-time"></output></label>
     <input type="range" id="filter-position" step=".05" aria-label="Začátek detailu v sekundách">
     ${canvas("filter-zoom", t("Detail vstupu a filtrovaného EKG v délce dvou sekund"))}
-    <p class="source">Čtvrtý úsek používá celý zbytek souboru. Rozhraní úseků je nominální, kolem přepnutí jsou přechody. Výstupy jsou vypočtené na celém záznamu metodou Butterworth SOS vpřed i vzad. Graf používá jednotky z notebooku.</p>
+    <h3>Co se filtrací změnilo</h3>
+    ${canvas("filter-difference", t("Rozdíl mezi výstupem a vstupem filtru ve stejném časovém okně"), "short")}
+    <p class="source">Nula značí shodu vstupu a výstupu v daném čase. Výchylka může vzniknout potlačením rušení, změnou tvaru EKG i posunem jeho vln.</p>
+    <p class="source" id="filter-mode-note"></p>
+    <p class="source">Obě varianty používají Butterworthův filtr na celém záznamu. Hranice čtyř úseků jsou nominální a kolem přepnutí jsou přechody. Graf používá jednotky z notebooku.</p>
     ${source(t("Šum v EKG, s. 2–99 · ecg_filtering_student.ipynb · Místní soubor ECG_II_1000Hz_…txt"))}</div></section>
     ${card(t("Doplň pokus o přechodové rušení"), '<div class="controls">' + select("artifact", t("Artefakt"), [["step",t("Skok izolinie")],["impulse",t("Impulz")],["move",t("Přechod při pohybu")]]) + '</div>' + canvas("artifact-plot", t("Syntetické EKG s časově lokalizovaným artefaktem")) + t('<p class="source">Syntetický experiment. Červeně čistý cyklus, fialově cyklus se zvoleným rušením.</p>'))}
     ${card(t("Adaptivní potlačení brumu"), '<div class="controls">' + select("adaptive-mode", t("Reference"), [["clean",t("Pouze síťové rušení")],["leak",t("Reference obsahuje i EKG")]]) + '</div>' + canvas("adaptive-plot", t("Srovnání vstupu, adaptivního výstupu a čisté syntetické reference")) + t('<p class="callout" id="adaptive-copy"></p><p class="source">Výukový model · adaptivní odečet dvou fázových složek 50 Hz metodou NLMS. Šum v EKG, s. 87–99.</p>'))}
@@ -104,12 +153,23 @@ export async function filterLab(target) {
     if (!target.isConnected) return;
     target.querySelector("[data-status]").hidden = true;
     $("filter-ready").hidden = false;
-    const current = $("filter-section"), kind = $("filter-kind"), slider = $("filter-position");
+    const current = $("filter-section"), kind = $("filter-kind"), slider = $("filter-position"), mode = $("filter-mode");
+    const forward = new Map();
     const show = (id, start, end) => {
       const x0 = Math.round(start * 1000), x1 = Math.round(end * 1000);
-      const values = [data.raw.slice(x0, x1), data[kind.value].slice(x0, x1)];
+      const causal = mode.value === "causal";
+      const filtered = causal ? forward.get(kind.value) : data[kind.value];
+      const values = [data.raw.slice(x0, x1), filtered.slice(x0, x1)];
+      const comparison = (causal ? data[kind.value] : forward.get(kind.value)).slice(x0, x1);
       plot($(id), { series: values.map((set, j) => ({ values: set, step: .001, start, color: j ? colors.accent : colors.alternate })),
-        x: [start, end], y: bounds(values), paper: id === "filter-zoom" });
+        x: [start, end], y: bounds([...values, comparison]), paper: id === "filter-zoom" });
+      if (id === "filter-zoom") {
+        const difference = values[1].map((value, i) => value - values[0][i]);
+        const otherDifference = comparison.map((value, i) => value - values[0][i]);
+        const baseline = { times: [start, end], values: [0, 0], color: colors.gray, dashed: true };
+        plot($("filter-difference"), { series: [baseline, { values: difference, start, step: .001, color: colors.blue }],
+          x: [start, end], y: bounds([difference, otherDifference, baseline.values]), yLabel: t("Výstup − vstup [mV]") });
+      }
     };
     const showZoom = () => {
       const start = Number(slider.value);
@@ -118,8 +178,12 @@ export async function filterLab(target) {
     };
     const update = () => {
       const [name, start, end] = segments[current.value];
+      if (!forward.has(kind.value)) forward.set(kind.value, filterForward(data.raw, kind.value));
       $("filter-range").textContent = t`${name} · ${fmt(start, 3)}–${fmt(end, 3)} s · svod II · 1 000 Hz`;
       $("filter-copy").textContent = filters[kind.value][1];
+      $("filter-mode-note").textContent = mode.value === "causal"
+        ? t("Kauzální výstup používá průchod vpřed. Přepni na zpracování vpřed i vzad a sleduj, jak se mění poloha a tvar QRS. Fázový posun závisí na frekvenci.")
+        : t("Průchod vpřed i vzad ruší fázový posun a zesiluje útlum. Vyžaduje uložený záznam, protože používá i budoucí vzorky.");
       show("filter-full", start, end);
       showZoom();
     };
@@ -130,7 +194,7 @@ export async function filterLab(target) {
       update();
     };
     slider.oninput = showZoom;
-    kind.onchange = update;
+    kind.onchange = mode.onchange = update;
     current.onchange();
   } catch (error) {
     report(target, error);
@@ -155,16 +219,17 @@ export async function qrsLab(target) {
     <label for="qrs-position">Začátek okna <output id="qrs-time"></output></label><input type="range" id="qrs-position" min="0" value="0" step=".1">
     <div class="stack"><div><h3>Vstup a lokalizované značky</h3>${canvas("qrs-in", t("Vstup s referenčními a detekovanými časovými značkami"))}</div>
     <div><h3 id="qrs-stage-title"></h3>${canvas("qrs-mid", t("Výstup zvoleného stupně detektoru"))}</div></div>
-    ${legend([[colors.accent, t("Pan–Tompkins · lokální značka")],[colors.alternate,t("Hamilton · lokální značka")],[colors.blue,t("Syntetická reference")],[colors.gold,t("Integrační kandidát nebo práh")]])}
+    <div id="qrs-legend"></div>
     <p class="callout" id="qrs-copy"></p><p class="source" id="qrs-delay"></p>
-    <div class="controls" id="qrs-jumps"></div></div></section>
+    <div class="controls" id="qrs-jumps"></div>
+    <p id="qrs-event" class="callout" aria-live="polite" hidden></p></div></section>
     <section class="card"><h2>Porovnání detekcí v celém zvoleném úseku</h2><div id="qrs-metrics"></div>
-    ${details(t("Jak se počítají metriky"), t("Po časovém seřazení se spáruje vždy nejdřívější kompatibilní dvojice s absolutním rozdílem nejvýše 100 ms. Každá značka se použije nejvýše jednou. Citlivost (Se) je TP/(TP+FN), PPV je TP/(TP+FP). U neanotovaného měření lze počítat pouze vzájemná spárování, nikoliv citlivost."))}
+    ${details(t("Jak se počítají metriky"), t("Značky se procházejí v časovém pořadí. První dostupná dvojice do ±100 ms vytvoří pár (TP). Obě její značky se už znovu nepoužijí. Nespárovaná referenční značka je FN, nespárovaná detekce je FP. Citlivost (Se) je TP/(TP+FN), PPV je TP/(TP+FP). Tolerance určuje, které dvojice počítáme jako shodu, a nezaručuje přesnou lokalizaci vrcholu R. U neanotovaného měření můžeme posoudit shodu detektorů."))}
     ${details(t("Zpoždění a původ implementací"), t("Pan–Tompkins je výuková adaptace na 1 000 Hz s jedním rozhodovacím kanálem. Nepřebírá kompletní dvojí sadu prahů ani všechny kroky původního algoritmu. Úvodní odhad prahu používá prvních 2,4 s. Druhý detektor je Hamilton z místní knihovny py-ecg-detectors. Po rozhodnutí oba lokalizují dominantní absolutní výchylku v okolí kandidáta na pomocném bezfázově filtrovaném EKG. Na časné špičce po startu je méně kontextu."))}
     ${source(t('R detectors, s. 8–44 · r_detecting.ipynb · qrs_detection_colab.ipynb · <a href="https://pubmed.ncbi.nlm.nih.gov/3997178/">Pan a Tompkins, 1985</a>'))}</section></div>`;
   const $ = id => target.querySelector("#" + id);
   const input = $("qrs-source"), slider = $("qrs-position"), stage = $("qrs-stage");
-  let current, offset = 0, request = 0;
+  let current, offset = 0, request = 0, picked = null;
   const display = () => {
     if (!current) return;
     const field = stage.value;
@@ -175,10 +240,18 @@ export async function qrsLab(target) {
     const cut = values => values.slice(...indices);
     const marks = (peaks, color, lane) => (peaks ?? []).map(index => ({ time: offset + index / 1000, color, partial: true, lane, dash: false }));
     const trace = (values, color, dashed = false) => ({values: cut(values), start: x[0], step: .001, color, dashed});
+    const pickedTime = picked && offset + picked.index / 1000;
+    const visiblePick = picked && pickedTime >= x[0] && pickedTime <= x[1];
+    const eventNote = $("qrs-event");
+    eventNote.hidden = !visiblePick;
+    if (visiblePick) {
+      eventNote.textContent = `${picked.title} · ${fmt(pickedTime, 3)} s. ${picked.describe(picked.index)}`;
+    }
     $("qrs-time").value = fmt(x[0], 2) + " s";
     const top = trace(current.input, colors.gray);
     plot($("qrs-in"), { series: [top], x, y: bounds([top.values], .15), paper: true, events: [
-      ...marks(current.pan, colors.accent, 0), ...marks(current.ham, colors.alternate, 1), ...marks(current.ref, colors.blue, 2)] });
+      ...marks(current.pan, colors.accent, 0), ...marks(current.ham, colors.alternate, 1), ...marks(current.ref, colors.blue, 2),
+      ...(visiblePick ? [{ time: pickedTime, color: colors.gold }] : [])] });
     $("qrs-stage-title").textContent = name;
     const series = [trace(current[field === "threshold" || field === "search" ? "mwi" : field], colors.accent)];
     const thresholdMode = field === "threshold" || field === "search";
@@ -201,29 +274,69 @@ export async function qrsLab(target) {
       : t("V úseku chybí odpovídající integrační a lokalizované značky. ")) +
       (current.ref ? t`Široký a slabší syntetický komplex je v ${fmt(current.ref[9] / 1000, 3)} s.` + (missed.includes(current.ref[9]) ? t(" Pan–Tompkins ho v toleranci nenašel. Porovnej derivaci a integraci v okolí tohoto času.") : t(" Porovnej jeho derivaci a integraci s okolními stahy.")) : t("Časy jsou vztažené k původnímu souboru. Detektory jsou spuštěné od začátku zvoleného úseku."));
   };
-  const jump = (title, index, field) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = title;
-    button.onclick = () => {
-      slider.value = Math.max(0, Math.min(Number(slider.max), index / 1000 - 2));
+  const jumpGroup = (title, indices, field, describe) => {
+    if (!indices?.length) return;
+    let cursor = 0;
+    let counter;
+    const go = next => {
+      cursor = (next + indices.length) % indices.length;
+      if (counter) counter.textContent = `${cursor + 1}/${indices.length}`;
+      picked = { index: indices[cursor], title, describe };
+      slider.value = Math.max(0, Math.min(Number(slider.max), picked.index / 1000 - 2));
       stage.value = field;
       display();
     };
-    $("qrs-jumps").append(button);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = title;
+    button.onclick = () => go(cursor);
+    if (indices.length === 1) {
+      $("qrs-jumps").append(button);
+      return;
+    }
+    const group = document.createElement("span");
+    group.className = "jump-group";
+    const prev = document.createElement("button");
+    prev.type = "button";
+    prev.textContent = "‹";
+    prev.setAttribute("aria-label", t("Předchozí výskyt"));
+    prev.onclick = () => go(cursor - 1);
+    counter = document.createElement("span");
+    counter.className = "muted";
+    counter.textContent = `1/${indices.length}`;
+    const nextBtn = document.createElement("button");
+    nextBtn.type = "button";
+    nextBtn.textContent = "›";
+    nextBtn.setAttribute("aria-label", t("Další výskyt"));
+    nextBtn.onclick = () => go(cursor + 1);
+    group.append(button, prev, counter, nextBtn);
+    $("qrs-jumps").append(group);
   };
   const score = () => {
     $("qrs-jumps").replaceChildren();
-    if (current.search.length) jump(t("Prohlédnout dohledaný kandidát"), current.search[0], "search");
+    jumpGroup(t("Prohlédnout dohledaný kandidát"), current.search, "search",
+      () => t("Pan–Tompkins se ke kandidátovi vrátil při dlouhé mezeře. Ve spodním grafu porovnej kandidáta s nižším prahem pro zpětné dohledání."));
     if (!current.ref) {
       const { pairs, falsePositives, missed } = matchPeaks(current.pan, current.ham);
-      if (missed.length) jump(t("Ukázat značku pouze od Pan–Tompkins"), missed[0], "mwi");
-      if (falsePositives.length) jump(t("Ukázat značku pouze od Hamiltona"), falsePositives[0], "mwi");
+      const unmatched = () => t("Druhý detektor nemá spárovanou značku v toleranci ±100 ms. Bez referenční anotace zkontroluj tvar signálu v okolí značky.");
+      jumpGroup(t("Ukázat značku pouze od Pan–Tompkins"), missed, "mwi", unmatched);
+      jumpGroup(t("Ukázat značku pouze od Hamiltona"), falsePositives, "mwi", unmatched);
       $("qrs-metrics").innerHTML = t`<p>Měření bez referenčních anotací. Jde o shodu algoritmů v toleranci ±100 ms.</p><div class="metrics">
         ${metric(t("Páry"), pairs.length)}${metric(t("Pouze Pan–Tompkins"), missed.length)}${metric(t("Pouze Hamilton"), falsePositives.length)}</div>`;
       return;
     }
-    jump(t("Prohlédnout slabý široký komplex"), current.ref[9], "mwi");
+    const panMatch = matchPeaks(current.ref, current.pan);
+    const hamMatch = matchPeaks(current.ref, current.ham);
+    const allMissed = [...new Set([...panMatch.missed, ...hamMatch.missed])].sort((a, b) => a - b);
+    const allFalse = [...new Set([...panMatch.falsePositives, ...hamMatch.falsePositives])].sort((a, b) => a - b);
+    const algorithms = (index, key) =>
+      [[panMatch, "Pan–Tompkins"], [hamMatch, "Hamilton"]].filter(([match]) => match[key].includes(index)).map(([, name]) => name).join(" + ");
+    jumpGroup(t("Prohlédnout slabý široký komplex"), [current.ref[9]], "mwi",
+      () => t("Porovnej menší sklon širokého komplexu s okolními stahy. Na kroku adaptivních prahů zkontroluj, zda odezva překročí rozhodovací práh."));
+    jumpGroup(t("Vynechaný stah (FN)"), allMissed, "mwi", index =>
+      t`${algorithms(index, "missed")} · žádná detekce se nespárovala s touto referenční značkou. Ověř v integračním grafu, zda je odezva slabá, nebo posunutá.`);
+    jumpGroup(t("Falešná detekce (FP)"), allFalse, "mwi", index =>
+      t`${algorithms(index, "falsePositives")} · tato detekce se nespárovala s žádnou dostupnou referenční značkou. Porovnej okolní vlny a rušení s tvarem správně nalezeného QRS.`);
     $("qrs-metrics").innerHTML = t`<p>Syntetická úloha · ${current.ref.length} známých pozic · tolerance ±100 ms</p><div class="table-wrap"><table>
       <thead><tr><th>Detektor</th><th>TP</th><th>FP</th><th>FN</th><th>Se</th><th>PPV</th></tr></thead><tbody>
       ${[["Pan–Tompkins", current.pan], ["Hamilton", current.ham]].map(([name, values]) => {
@@ -243,11 +356,18 @@ export async function qrsLab(target) {
       const dataset = await dataFile(`qrs-${id}.json`);
       if (!target.isConnected || nonce !== request) return;
       current = dataset;
+      picked = null;
       offset = segments[id]?.[1] ?? 0;
       slider.max = Math.max(0, current.input.length / 1000 - 4);
       slider.value = id === "noisy" || id === "synth" ? 6 : 0;
       status.hidden = true;
       $("qrs-ready").hidden = false;
+      $("qrs-legend").innerHTML = legend([
+        [colors.accent, t("Pan–Tompkins · lokální značka")],
+        [colors.alternate, t("Hamilton · lokální značka")],
+        ...(current.ref ? [[colors.blue, t("Syntetická reference")]] : []),
+        [colors.gold, t("Integrační kandidát nebo práh")],
+      ]);
       display();
       score();
     } catch (error) {
@@ -257,7 +377,7 @@ export async function qrsLab(target) {
   input.onchange = update;
   stage.onchange = slider.oninput = display;
   $("to-hrv").onclick = () => {
-    sessionStorage.setItem("dvk-hrv-source", input.value);
+    try { sessionStorage.setItem("dvk-hrv-source", input.value); } catch {}
   };
   await update();
 }
@@ -273,13 +393,14 @@ const hrvSources = [
 export async function hrvLab(target) {
   target.innerHTML = t`<div class="stack"><section class="card">
     <div class="controls">${select("hrv-source",t("Vstup"), hrvSources)}
+    <span id="detector-control" hidden>${select("hrv-qrs-source", t("Záznam"), [["noisy",t("Syntetický · s rušením")],["synth",t("Syntetický · čistý")],...options(segments)])} ${select("hrv-detector", t("Detektor"), [["pan","Pan–Tompkins"],["ham","Hamilton"]])}</span>
     <label id="miss-control"><input type="checkbox" id="miss-r"> Vynechat jednu R značku</label>
     <span id="correct-control" hidden>${select("rr-treatment", t("Kontrola"), [["raw",t("Zobrazit surové RR")],["exclude",t("Vyřadit sloučené RR")],["restore",t("Obnovit známou značku")]])}</span></div>
     <p data-status role="status"></p><p id="hrv-origin" class="callout"></p>
     <div id="hrv-ready" class="stack" hidden><div><h3>Vrcholy R a intervaly</h3>${canvas("hrv-r", t("Časové značky R a výukové EKG tam, kde je k dispozici"), "short")}</div>
     <div><h3>Tachogram</h3>${canvas("tachogram", t("Délka RR nebo NN v čase"))}</div>
     ${legend([[colors.blue,t("Pozorované R nebo surové RR")],[colors.accent,t("Použitelné NN")],[colors.alternate,t("Vynechaná, obnovená nebo ektopická značka")]])}
-    <div id="nn-metrics"></div><div id="hrv-table"></div>
+    <div id="nn-metrics"></div><div id="hrv-impact"></div><div id="hrv-table"></div>
     <a class="action" href="#detekce">Zpět k detekci QRS</a></div></section>
     <section class="card" id="hrv-extra" hidden><h2>Geometrické a spektrální zobrazení</h2><div class="controls">
     ${select("hrv-chart", t("Graf"), [["hist",t("Histogram")],["poincare",t("Poincarého graf")],["spectrum",t("Welchovo spektrum")]])}</div>
@@ -287,9 +408,16 @@ export async function hrvLab(target) {
     ${card(t("Co vychází z řady NN"), foot(hrvNotes) + details(t("Ruční příklad"), t("NN jsou 800, 850, 800 a 850 ms. Průměr je 825 ms. Výběrové SDNN = √(4 × 25² / 3) ≈ 28,87 ms. Všechny tři sousední rozdíly mají absolutní velikost 50 ms, takže RMSSD je 50 ms a NN50 je nula.")) +
     source(t('HRV, s. 2–47 · hrv_student.ipynb · Zápočet, s. 3 · <a href="https://doi.org/10.1161/01.cir.93.5.1043">Task Force</a>')))}</div>`;
   const $ = id => target.querySelector("#" + id);
-  const input = $("hrv-source"), miss = $("miss-r"), treatment = $("rr-treatment");
-  const carry = sessionStorage.getItem("dvk-hrv-source");
-  if (carry) input.value = "detectors";
+  const input = $("hrv-source"), qrsSource = $("hrv-qrs-source"), detector = $("hrv-detector"), miss = $("miss-r"), treatment = $("rr-treatment");
+  let carry = null;
+  try {
+    carry = sessionStorage.getItem("dvk-hrv-source");
+    sessionStorage.removeItem("dvk-hrv-source");
+  } catch {}
+  if (carry) {
+    input.value = "detectors";
+    if ([...Object.keys(segments), "synth", "noisy"].includes(carry)) qrsSource.value = carry;
+  }
   let generation = 0, state;
   const examples = [800, 850, 800, 850];
   const emptyPlot = id => plot($(id), { series: [], x: [0, 1], y: [0, 1], xLabel: "", yLabel: "" });
@@ -343,6 +471,7 @@ export async function hrvLab(target) {
   const redraw = async () => {
     const request = ++generation;
     const type = input.value;
+    $("detector-control").hidden = type !== "detectors";
     $("miss-control").hidden = type !== "example";
     $("correct-control").hidden = type !== "example" || !miss.checked;
     const status = target.querySelector("[data-status]");
@@ -372,14 +501,16 @@ export async function hrvLab(target) {
         observed = cumulative(rr);
         origin = t("rr.txt · 73 hodnot · 7,594 s při interpretaci v ms podle notebooku. Původ a normálnost jednotlivých stahů nejsou doložené. Graf ukazuje RR; údaje v tabulce dovolují kontrolu bez potvrzení NN.");
       } else {
-        const key = carry && [...Object.keys(segments), "synth", "noisy"].includes(carry) ? carry : "noisy";
+        const key = qrsSource.value;
+        const algo = detector.value;
         status.textContent = t("Načítám výstup detektoru…"); status.hidden = false;
         const data = await dataFile(`qrs-${key}.json`);
         offset = segments[key]?.[1] ?? 0;
-        observed = data.pan.map(index => index / 1000 + offset);
-        rr = data.pan.slice(1).map((value, i) => value - data.pan[i]);
+        const peaks = data[algo];
+        observed = peaks.map(index => index / 1000 + offset);
+        rr = peaks.slice(1).map((value, i) => value - peaks[i]);
         actual = data.input;
-        origin = t`Vstup z detekce QRS · ${segments[key]?.[0] ?? (key === "synth" ? t("syntetický čistý") : t("syntetický s rušením"))} · lokalizované značky Pan–Tompkins. Intervaly jsou kandidátní RR. K ověření porovnej chybějící či přebývající značky v laboratoři QRS.`;
+        origin = t`Vstup z detekce QRS · ${segments[key]?.[0] ?? (key === "synth" ? t("syntetický čistý") : t("syntetický s rušením"))} · lokalizované značky (${algo === "pan" ? "Pan–Tompkins" : "Hamilton"}). Intervaly jsou kandidátní RR. K ověření porovnej chybějící či přebývající značky v laboratoři QRS.`;
       }
       if (!target.isConnected || request !== generation) return;
       status.hidden = true;
@@ -401,19 +532,29 @@ export async function hrvLab(target) {
       const marks = observed.map(time => ({ time, color: colors.blue, partial: type === "long", dash: false }));
       if (ectopic != null) marks.push({ time: ectopic, color: colors.alternate, label: t("Ektopický stah") });
       if (missing != null) marks.push({ time: missing, color: colors.alternate, label: restored ? t("Obnovená R") : t("Vynechaná R") });
+      const mergedInterval = missing == null ? [] : [{ from: observed[1], to: observed[2], label: t("Sloučený RR · 1 650 ms"), color: colors.alternate }];
       plot($("hrv-r"), { series: rPlot, x, y: actual ? bounds([actual]) : [-.2, 1], yLabel: actual ? t("Napětí [mV]") : t("Časové značky R"), yNames: actual ? undefined : {} ,
-        events: marks });
+        events: marks, brackets: mergedInterval });
       const rrTrace = { times: observed.slice(1), values: rr, dots: true, color: colors.blue };
       const nnTrace = { times, values: nn, dots: true };
-      const showBoth = !verified || rejected.length > 0 && !restored;
+      const showBoth = !verified || rejected.length > 0;
       const rrValues = showBoth ? [rr, nn] : [nn];
-      plot($("tachogram"), { series: showBoth ? [rrTrace, nnTrace] : [nnTrace], x, y: bounds(rrValues, .13), yLabel: t("Délka [ms]") });
-      const rawStats = timeStats(rr);
-      const rawMetric = treatment.value === "raw" && missing != null ? t`<p class="callout">Kdybys sloučený RR bez kontroly započítal, dostal bys SD ${number(rawStats.sdnn," ms")} a RMS sousedních rozdílů ${number(rawStats.rmssd," ms")}.</p>` : "";
-      $("nn-metrics").innerHTML = verified ? rawMetric + `<div class="metrics">${metric(t("Platné NN"), stats.count)}
+      const series = showBoth ? [rrTrace, nnTrace] : [nnTrace];
+      if (missing != null) series.push({ times: [observed[2]], values: [rr[1]], dots: true, color: colors.alternate });
+      plot($("tachogram"), { series, x, y: bounds(rrValues, .13), yLabel: t("Délka [ms]") });
+      $("nn-metrics").innerHTML = verified ? `<div class="metrics">${metric(t("Platné NN"), stats.count)}
         ${metric("SDNN", number(stats.sdnn," ms"))}${metric("RMSSD", number(stats.rmssd," ms"))}
         ${metric("NN50", Number.isFinite(stats.pnn50) ? stats.nn50 : "—")}${metric("pNN50", pct(stats.pnn50))}</div>`
         : `<div class="metrics">${metric(t("Kandidátní RR"), rr.length)}${metric(t("Průměr RR"), number(average(rr)," ms"))}</div>`;
+      const afterMiss = missing == null ? [] : [
+        ["raw", t("Surové RR · orientační výpočet"), timeStats(rr)],
+        ["exclude", t("NN po vyřazení"), timeStats(rr.map((value, i) => i === 1 ? null : value))],
+        ["restore", t("NN po obnově známé značky"), timeStats(examples)],
+      ];
+      $("hrv-impact").innerHTML = afterMiss.length ? t`<h3>Dopad vynechané značky R</h3>
+        <p>V tachogramu najdi zvýrazněný interval 1 650 ms. Vznikl spojením 850 a 800 ms. Po vyřazení zůstávají dva NN oddělené mezerou, takže RMSSD nelze spočítat. Obnovu lze v této úloze ověřit ze známé polohy R.</p>
+        <div class="table-wrap"><table><thead><tr><th>Kontrola</th><th>Intervaly</th><th>SD [ms]</th><th>RMS rozdílů [ms]</th></tr></thead>
+        <tbody>${afterMiss.map(([key, title, comparison]) => `<tr><th scope="row">${key === treatment.value ? `<strong>${title}</strong>` : title}</th><td>${comparison.count}</td><td>${number(comparison.sdnn)}</td><td>${number(comparison.rmssd)}</td></tr>`).join("")}</tbody></table></div>` : "";
       const rows = restored ? nn.map((value, i) => [times[i], value, i === 1 || i === 2 ? t("Obnovený NN") : "NN"])
         : rr.map((value,i) => [observed[i + 1], value, nn[i] == null ? (rejected.includes(i) ? (ectopic != null ? t("Vyřazeno · souvisí s ektopií") : t("Vyřazeno · chybí R")) : t("RR · bez ověření NN")) : "NN"]);
       $("hrv-table").innerHTML = t`<details${type === "example" || type === "ectopic" ? " open" : ""}><summary>Intervaly a kontrola kvality</summary><div class="table-wrap"><table>
@@ -423,7 +564,7 @@ export async function hrvLab(target) {
       chart();
     } catch (error) { if (request === generation) report(target, error); }
   };
-  input.onchange = miss.onchange = treatment.onchange = redraw;
+  input.onchange = qrsSource.onchange = detector.onchange = miss.onchange = treatment.onchange = redraw;
   $("hrv-chart").onchange = chart;
   await redraw();
 }
@@ -447,6 +588,7 @@ export async function opticalLab(target) {
     <div class="controls pixel-controls"><label for="pixel-x">Sloupec x <input type="number" min="0" max="99" value="52" id="pixel-x"></label>
     <label for="pixel-y">Řádek y <input type="number" min="0" max="99" value="65" id="pixel-y"></label></div>
     ${canvas("opt-trace",t("Měřená intenzita zvoleného pixelu podle snímku"),"tall")}<p id="opt-coordinate" class="callout"></p>
+    <p class="source" id="opt-trace-tip">Kliknutím na stopu nebo posuvníkem vyber snímek. Modrý bod značí aktuální hodnotu pixelu.</p>
     <p class="source">ap_potkan.mat · 100 × 100 pixelů · 205 snímků · orientace podle notebooku. Snímková frekvence v souboru ani notebooku není doložená, osa proto používá snímky.</p></section></div>
     ${card(t("Akční potenciály a povrchové EKG"), t`<div class="controls">${select("ap-choice",t("Model"), [["vent",t("Pracovní komorová buňka")],["node",t("Buňka SA uzlu")]])}</div>${canvas("ap-model",t("Schematický membránový potenciál"))}<p class="source">Výukové schéma membránového potenciálu. Měřený jas z kamery je zobrazen samostatně výše.</p>`)}
     <div class="grid">
@@ -493,13 +635,16 @@ export async function opticalLab(target) {
       }
     }
     const ctx = $("opt-map").getContext("2d");
+    const map = $("opt-map"), traceCanvas = $("opt-trace");
     const frameSlider = $("frame");
-    const pixelCoordinate = id => Math.max(0, Math.min(99, Math.round(Number($(id).value) || 0)));
+    const pixelIndex = value => Math.max(0, Math.min(edge - 1, value));
+    const pixelCoordinate = id => pixelIndex(Math.round(Number($(id).value) || 0));
     const update = () => {
       const frame = Number(frameSlider.value), x = pixelCoordinate("pixel-x"), y = pixelCoordinate("pixel-y");
       const mode = $("image-mode").value, pixel = y * edge + x;
       $("frame-value").value = frame;
       frameSlider.disabled = mode === "activation";
+      $("opt-trace-tip").hidden = mode === "activation";
       const buffer = ctx.createImageData(edge, edge);
       const palette = mode === "activation" ? [[40,62,130],[147,100,177],[247,197,117]] :
         mode === "delta" ? [[82,113,212],[18,28,37],[255,145,118]] : [[18,28,37],[119,111,143],[247,238,250]];
@@ -514,9 +659,10 @@ export async function opticalLab(target) {
       ctx.strokeStyle = "#ffffff";
       ctx.strokeRect(x - 2.5, y - 2.5, 5, 5);
       const trace = Array.from({length: frameCount}, (_, i) => signal[i * area + pixel]);
-      const events = [{ time: frame, color: colors.gray, dash: false }];
+      const events = [{ time: frame, color: colors.blue, dash: false }];
       if (activation[pixel] >= 0) events.push({ time: activation[pixel], color: colors.gold, label: t("Odhad aktivace") });
-      plot($("opt-trace"), { series: [{ values: trace }], x: [0, 204], y: bounds([trace]), xLabel: t("Snímek"), yLabel: t("Hodnota kamery [j.]"), events });
+      plot(traceCanvas, { series: [{ values: trace }, { times: [frame], values: [trace[frame]], color: colors.blue, dots: true }],
+        x: [0, frameCount - 1], y: bounds([trace]), xLabel: t("Snímek"), yLabel: t("Hodnota kamery [j.]"), events });
       $("opt-coordinate").textContent = t`Pixel [${x}, ${y}] · snímek ${frame} · hodnota ${trace[frame]} · ` +
         (activation[pixel] >= 0 ? t`výukový odhad aktivace ve snímku ${activation[pixel]}` : t("mimo odhadnutou oblast nebo pod prahem změny"));
       $("opt-scale").textContent = {
@@ -526,12 +672,25 @@ export async function opticalLab(target) {
       }[mode];
     };
     frameSlider.oninput = $("image-mode").onchange = $("pixel-x").oninput = $("pixel-y").oninput = update;
-    $("opt-map").onclick = event => {
-      const rect = event.currentTarget.getBoundingClientRect();
-      $("pixel-x").value = Math.min(99, Math.floor((event.clientX - rect.left) / rect.width * 100));
-      $("pixel-y").value = Math.min(99, Math.floor((event.clientY - rect.top) / rect.height * 100));
+    for (const id of ["pixel-x", "pixel-y"]) {
+      $(id).onchange = () => {
+        $(id).value = pixelCoordinate(id);
+        update();
+      };
+    }
+    map.onclick = event => {
+      const rect = map.getBoundingClientRect();
+      $("pixel-x").value = pixelIndex(Math.floor((event.clientX - rect.left - map.clientLeft) / map.clientWidth * edge));
+      $("pixel-y").value = pixelIndex(Math.floor((event.clientY - rect.top - map.clientTop) / map.clientHeight * edge));
       update();
     };
+    traceCanvas.addEventListener("click", event => {
+      if (frameSlider.disabled) return;
+      const frame = plotX(traceCanvas, event.clientX);
+      if (!Number.isFinite(frame)) return;
+      frameSlider.value = Math.round(frame);
+      update();
+    });
     target.querySelector("[data-status]").hidden = true;
     update();
   } catch (error) { report(target, error); }
