@@ -1,0 +1,141 @@
+.electrode-studio { container-type: inline-size; }
+.electrode-intro { margin-block: .4rem 1rem; }
+.electrode-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.electrode-controls > label { display: grid; align-content: end; gap: .25rem; color: var(--muted); font-size: .88rem; }
+.electrode-controls > .electrode-landmark-toggle { display: flex; align-items: center; min-height: 44px; }
+.electrode-controls select { width: 100%; }
+.electrode-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .61fr) minmax(0, 1fr);
+  gap: .75rem;
+  margin-block: 1rem .75rem;
+}
+.electrode-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--plot);
+}
+.electrode-figure figcaption {
+  align-self: stretch;
+  display: grid;
+  gap: .12rem;
+  padding: .7rem .75rem;
+  border-bottom: 1px solid var(--line);
+}
+.electrode-figure figcaption span { color: var(--muted); font-size: .84rem; }
+.electrode-stage { position: relative; width: 100%; }
+.electrode-stage svg { display: block; width: 100%; height: auto; }
+.electrode-stage-body { max-width: 178px; margin-block: .3rem .6rem; }
+.electrode-stage-chest { margin-top: .55rem; }
+.electrode-contour { stroke: #a56758; stroke-width: 1.15; }
+.electrode-body-detail { fill: none; stroke: #75463f; stroke-opacity: .6; stroke-width: 1.4; stroke-linecap: round; }
+.electrode-bones { fill: none; stroke: #f9dbbe; stroke-width: 5; stroke-linecap: round; opacity: .8; }
+.electrode-sternum { fill: #f4d0b1; stroke: #a67566; stroke-width: 1.35; }
+.electrode-landmarks path { fill: none; stroke: #342921; stroke-width: 1.35; stroke-dasharray: 4 3; }
+.electrode-landmarks text {
+  fill: #2b211e;
+  stroke: #efc5ac;
+  stroke-width: 2.8;
+  paint-order: stroke;
+  font-size: 15px;
+  font-weight: 850;
+}
+.electrode-zoom-outline { fill: #ffeda51c; stroke: #4a2c25; stroke-width: 1.4; stroke-dasharray: 4 3; }
+.electrode-landmark-copy { width: 100%; margin: 0; padding: 0 .75rem .75rem; color: var(--muted); font-size: .84rem; }
+.electrode-hide-landmarks :is(.electrode-landmarks, .electrode-landmark-copy) { visibility: hidden; }
+.electrode-sides {
+  position: absolute;
+  inset: .15rem 0 auto;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  padding-inline: .35rem;
+  color: var(--muted);
+  font-size: .76rem;
+  font-weight: 750;
+}
+.electrode-pin {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.75rem;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: .35rem;
+  background: transparent;
+}
+.electrode-pin:is(:hover, :focus-visible, [aria-pressed="true"]) { z-index: 1; background: transparent; }
+.electrode-pin-dot, .electrode-chip i {
+  display: inline-block;
+  background: linear-gradient(152deg, var(--wire) 0 57%, var(--stripe) 58%);
+  border: 1px solid #252129;
+  box-shadow: 0 0 0 1px #fff8f1;
+  border-radius: 50%;
+  flex: none;
+}
+.electrode-pin-dot { width: .9rem; height: .9rem; }
+.electrode-pin-label {
+  position: absolute;
+  top: calc(50% + .55rem);
+  min-width: 1.35rem;
+  border: 1px solid #ded0c4;
+  border-radius: .28rem;
+  padding: 0 .18rem;
+  font: 800 .72rem/1.26 system-ui, sans-serif;
+  color: #fff5ed;
+  background: #312627;
+}
+.electrode-pin-muted { opacity: .7; }
+.electrode-pin-linked .electrode-pin-dot { box-shadow: 0 0 0 1px #fff8f1, 0 0 0 4px #462918; }
+.electrode-pin[aria-pressed="true"] .electrode-pin-dot,
+.electrode-pin:hover .electrode-pin-dot { box-shadow: 0 0 0 2px #fff5e0, 0 0 0 5px #984123; }
+.electrode-pin[aria-pressed="true"] .electrode-pin-label { background: #75351f; }
+.electrode-pin-hidden .electrode-pin-dot { background: #f2e4d3; }
+.electrode-pin-hidden .electrode-pin-label { visibility: hidden; }
+.electrode-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.electrode-detail, .electrode-equation { min-width: 0; padding: .8rem; border: 1px solid var(--line); border-radius: .65rem; }
+.electrode-detail h3, .electrode-equation h3 { margin: 0 0 .45rem; }
+.electrode-detail p, .electrode-equation p { margin: .25rem 0; }
+.electrode-alt-code, .electrode-wire-note, .electrode-signal small { color: var(--muted); font-size: .88rem; font-weight: 500; }
+.electrode-signal { display: grid; grid-template-columns: 1.25rem 1fr; align-items: baseline; margin-block: .18rem; }
+.electrode-signal > b { color: var(--accent); }
+.electrode-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  vertical-align: middle;
+  padding: .03rem .35rem;
+  border: 1px solid var(--line);
+  border-radius: .48rem;
+  background: var(--plot);
+  color: var(--ink);
+  font: 750 .84rem/1.5 system-ui, sans-serif;
+}
+.electrode-chip i { width: .69rem; height: .69rem; }
+.electrode-placement { margin-block: .9rem .15rem; }
+.electrode-practice { margin-top: .75rem; }
+.electrode-practice p { margin: 0 0 .5rem; }
+.electrode-quiz-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.electrode-studio [hidden] { display: none; }
+
+@container (max-width: 620px) {
+  .electrode-layout { grid-template-columns: 1fr; }
+  .electrode-figure:first-child { align-items: start; }
+  .electrode-stage-body { align-self: center; max-width: 155px; }
+}
+@container (max-width: 390px) {
+  .electrode-controls, .electrode-results { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .electrode-pin { width: 2rem; }
+  .electrode-figure figcaption { padding: .55rem .65rem; }
+}

@@ -3,7 +3,11 @@ import { canvas, colors, details, fmt, legend, plot, select, clearPlots, redrawP
 import { atlas, normalCycle, sample, sinus } from "./rhythms.js";
 import { anatomy, leadNotes, acquisition, curriculum, questions } from "./lessons.js";
 import { study, tr } from "./study.js";
-import { anatomyExplorer, mountAnatomyExplorer, tissueOverlay, tissuePlayback } from "./heart.js";
+import { anatomyExplorer, mountAnatomyExplorer } from "./heart.js";
+import { conductionMap, conductionGuide, mountConduction } from "./conduction.js";
+import { mountFlow } from "./flow.js";
+import { mountElectrodes } from "./electrodes.js";
+import { mountAcquisition } from "./acquisition.js";
 import { renderAtlasPair } from "./atlas-comparison.js";
 import { filterLab, qrsLab, hrvLab, opticalLab } from "./labs.js";
 
@@ -95,11 +99,11 @@ function render(reset = false) {
       field.dispatchEvent(new Event(field.type==="range"?"input":"change"));
     };
     switch (+route) {
-      case 2: set("valves",2); $("valves")?.closest("section").scrollIntoView(); break;
+      case 2: set("valves",2); $("blood-flow").scrollIntoView(); break;
       case 3: target.querySelector(".details-grid")?.scrollIntoView(); break;
       case 4: set("clock",300); break;
       case 5: set("image-mode","delta"); break;
-      case 6: set("lead-active","aVF"); break;
+      case 6: set("lead-active","aVF"); $("lead-electrodes").scrollIntoView(); break;
       case 7: set("axis",-20); break;
       case 8: set("filter-section","mains"); break;
       case 9: $("acq-2")?.click(); break;
@@ -119,38 +123,6 @@ window.addEventListener("hashchange", () => {
   $("obsah").focus({ preventScroll: true });
 });
 
-function heartMap(flow = false) {
-  return `<svg class="map" viewBox="0 0 400 305" role="img" aria-label="${flow ? t("Schéma čtyř srdečních dutin a směru toku") : t("Schéma srdce a drah převodního systému")}">
-    <defs><marker id="flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>
-    <path d="M175 64 C170 35 177 18 194 14 C226 3 254 17 261 39 L262 72 M155 72 L140 18 M212 79 L232 44 C247 34 274 41 294 62" fill="none" stroke="var(--map-stroke)" stroke-width="12" stroke-linecap="round"/>
-    <path d="M192 81 C155 34 103 55 92 100 C72 174 135 228 207 280 C222 291 237 284 252 267 C303 209 322 149 299 104 C280 67 241 65 217 94 Z" fill="var(--map-fill)" stroke="var(--map-stroke)" stroke-width="2"/>
-    <path d="M102 149 Q147 127 191 154 Q160 199 130 210 M202 157 Q235 121 307 136 M203 160 Q230 228 218 283" fill="none" stroke="var(--map-stroke)" stroke-width="2"/>
-    <path d="M120 164 Q151 159 177 173 M234 162 Q268 145 293 153" fill="none" stroke="var(--map-stroke)" stroke-width="4" stroke-linecap="round"/>
-    ${flow ? "" : tissueOverlay()}
-    ${flow ? t`
-    <g fill="none" stroke="var(--chart-blue)" stroke-width="4" marker-end="url(#flow-arrow)">
-      <path data-route="0" d="M137 19 L148 89 Q155 110 145 142"/>
-      <path data-route="1" d="M145 146 Q145 166 168 184 Q173 191 167 210"/>
-      <path data-route="2" d="M166 211 Q200 185 205 135 Q204 66 278 53"/>
-    </g><g fill="none" stroke="var(--accent)" stroke-width="4" marker-end="url(#flow-arrow)">
-      <path data-route="3" d="M299 75 Q273 84 258 117"/>
-      <path data-route="4" d="M258 117 Q233 139 252 168 L262 213"/>
-      <path data-route="5" d="M263 215 Q218 213 221 163 L224 61 Q225 23 251 36"/>
-    </g>
-    <text x="22" y="95">Pravá síň</text><text x="20" y="217">Pravá komora</text>
-    <text x="306" y="122">Levá síň</text><text x="289" y="229">Levá komora</text>
-    ` : t`
-    <g data-route="0"><circle cx="130" cy="85" r="8" fill="var(--accent)"/><path d="M123 83 L72 64 H24" fill="none" stroke="var(--accent-border)"/><text x="23" y="57">SA uzel</text></g>
-    <g data-route="1"><path d="M132 87 Q170 82 190 104 Q223 77 258 106 M131 92 Q137 117 174 132 M139 92 Q166 94 177 132" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="4 4"/><text x="244" y="76">Bachmannův</text><text x="244" y="92">svazek</text></g>
-    <g data-route="2"><circle cx="179" cy="138" r="7" fill="var(--chart-gold)"/><path d="M167 136 L80 123 H23" fill="none" stroke="var(--chart-gold)"/><text x="23" y="115">AV uzel</text></g>
-    <g data-route="3"><path d="M181 140 Q189 154 194 164" fill="none" stroke="var(--chart-gold)" stroke-width="5" stroke-linecap="round"/><path d="M194 154 L246 125 H316" fill="none" stroke="var(--chart-gold)"/><text x="307" y="119">Hisův</text><text x="306" y="135">svazek</text></g>
-    <g data-route="4"><path d="M194 164 Q181 193 179 218 M194 164 Q213 188 221 247 M208 192 Q226 209 245 218" fill="none" stroke="var(--chart-blue)" stroke-width="4" stroke-linecap="round"/><path d="M208 183 L265 174 H321" fill="none" stroke="var(--chart-blue)"/><text x="304" y="167">Raménka</text><text x="304" y="184">a fascikly</text></g>
-    <g data-route="5"><path d="M179 218 Q157 208 143 190 M179 218 Q170 226 160 228 M222 247 Q241 259 271 214 M245 218 Q262 221 278 191 M242 245 Q264 239 280 227" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/><path d="M267 227 L307 247 H362" fill="none" stroke="var(--accent-border)"/><text x="279" y="264">Purkyňova vlákna</text></g>
-    <path data-route="6" d="M116 171 C127 210 163 242 213 275 C235 281 272 232 293 176" fill="none" stroke="var(--chart-alt)" stroke-width="5" stroke-linecap="round"/>
-    `}
-  </svg>`;
-}
-
 const phases = [
   [0, t("SA uzel"), t("SA uzel vytváří vzruch. Samostatnou vlnu uzlu na povrchovém EKG nevidíme.")],
   [.12, t("Vlna P"), t("Vzruch aktivuje pravou i levou síň. Jejich depolarizace vytváří vlnu P.")],
@@ -163,9 +135,11 @@ const phases = [
 ];
 
 function conduction(target) {
-  target.innerHTML = t`<div class="stack"><div class="grid feature">
+  target.innerHTML = t`<div class="stack"><div class="grid wire-layout">
     <section class="card"><div class="card-head"><h2>Mapa vedení</h2><span class="tag">Schéma</span></div>
-    ${heartMap()}
+    ${conductionMap()}
+    <div class="wire-scrub"><label for="wire-time">${tr("Posunout vzruch","Move through the cycle")} <output id="wire-ms"></output></label>
+    <input type="range" min="0" max="850" step="1" value="0" id="wire-time"></div>
     <div class="controls tissue-controls">
       <label><input type="checkbox" id="show-tissue" checked> Svalovina</label>
       <label><input type="checkbox" id="show-pathway" checked> Převodní dráhy</label>
@@ -179,22 +153,15 @@ function conduction(target) {
     <div class="controls">${option("play", t("Přehrát cyklus"))}${option("prev", t("Předchozí"))}${option("next", t("Další krok"))}
     ${select("cycle-speed", t("Tempo"), [["5",t("5× pomaleji")],["10",t("10× pomaleji")],["20",t("20× pomaleji")]])}</div>
     <label for="clock">Čas v cyklu <output id="clock-value"></output></label><input id="clock" type="range" min="0" max="850" value="0" aria-label="Čas v cyklu v milisekundách">
-    </section></div>
+    ${conductionGuide()}</section></div>
     <section class="card"><div class="card-head"><h2>Co se právě děje</h2><span id="phase-label" class="tag"></span></div>
     <p id="phase-copy" class="callout" aria-live="polite"></p>
     <div class="phase-buttons">${phases.map(([, name], i) => option("phase-" + i, name)).join("")}</div>
     ${source(t("Heart anatomy, sn. 43–54 · Zápočet, s. 1"))}</section>
     <div class="grid">${card(t("Změny rytmu"), t('<p>Porovnej sinusový rytmus s komorovou extrasystolou a postupnou AV blokádou.</p><a class="action" href="#atlas">Otevřít atlas</a>'))}${card(t("Krevní oběh"), t('<p>Projdi mechanický cyklus, tok krve a chlopně na samostatné vrstvě.</p><a class="action" href="#anatomie">Otevřít anatomii</a>'))}</div></div>`;
 
-  const tissue = $("tissue-layer");
-  const drawTissue = tissuePlayback(tissue);
-  const routes = [...target.querySelectorAll("[data-route]")];
-  $("show-tissue").onchange = event => { tissue.toggleAttribute("hidden", !event.target.checked); };
-  $("show-pathway").onchange = event => {
-    routes.forEach(route => route.toggleAttribute("hidden", !event.target.checked));
-  };
+  const drawConduction = mountConduction(target, ms=>move(ms));
   const signal = sample(normalCycle, "II", 0, .85);
-  const highlighted = [0, 1, 2, 3, 4, 5, 5, 6];
   let time = 0, frame, phase = -1, playing = false;
   $("play").className = "primary";
   const update = () => {
@@ -204,12 +171,11 @@ function conduction(target) {
       phase = nextPhase;
       $("phase-label").textContent = time >= 640 ? t("Mezi cykly") : phases[phase][1];
       $("phase-copy").textContent = time >= 640 ? t("Repolarizace v modelu skončila. Izolinie trvá do další síňové aktivace.") : phases[phase][2];
-      routes.forEach(node => {
-        node.classList.toggle("route-active", time < 640 && Number(node.dataset.route) === highlighted[phase]);
-      });
       phases.forEach((_, i) => $("phase-" + i).setAttribute("aria-pressed", String(i === phase && time < 640)));
     }
-    drawTissue(time);
+    drawConduction(time);
+    $("wire-time").value = time;
+    $("wire-ms").value = fmt(time,0)+" ms";
     $("clock").value = time;
     $("clock").setAttribute("aria-valuetext", fmt(time, 0) + " ms");
     $("clock-value").value = "· " + fmt(time, 0) + " ms";
@@ -228,7 +194,7 @@ function conduction(target) {
     $("play").textContent = t("Přehrát cyklus");
   };
   const move = ms => { stop(); time = ms; phase = -1; update(); };
-  $("clock").oninput = e => move(Number(e.target.value));
+  $("wire-time").oninput = $("clock").oninput = e => move(Number(e.target.value));
   $("prev").onclick = () => move(Math.round((phases.findLast(([t]) => Math.round(t * 1000) < time)?.[0] ?? 0) * 1000));
   $("next").onclick = () => move(Math.round((phases.find(([t]) => Math.round(t * 1000) > time)?.[0] ?? .64) * 1000));
   phases.forEach(([t], i) => $("phase-" + i).onclick = () => move(Math.round(t * 1000)));
@@ -253,37 +219,10 @@ function conduction(target) {
 }
 
 function anatomyPage(target) {
-  const flow = [
-    t("Odkysličená krev přitéká z těla dutými žilami do pravé síně."),
-    t("Při plnění proudí krev přes trojcípou chlopeň do pravé komory."),
-    t("Při vypuzování jde krev přes pulmonální chlopeň do plicnice a plic."),
-    t("Okysličená krev přitéká plicními žilami do levé síně."),
-    t("Při plnění proudí krev přes mitrální chlopeň do levé komory."),
-    t("Při vypuzování jde krev přes aortální chlopeň do aorty a těla."),
-  ];
-  const valves = [
-    [t("Plnění komor"), t("Trojcípá a mitrální otevřené. Pulmonální a aortální zavřené.")],
-    [t("Izovolumická kontrakce"), t("Všechny zavřené. Uzávěr AV chlopní doprovází první ozva.")],
-    [t("Vypuzování"), t("Pulmonální a aortální otevřené. Trojcípá a mitrální zavřené.")],
-    [t("Izovolumická relaxace"), t("Všechny zavřené. Uzávěr poloměsíčitých chlopní doprovází druhá ozva.")],
-  ];
-  target.innerHTML = `<div class="stack">${anatomyExplorer()}<div class="grid feature">
-    ${card(t("Cesta krve"), heartMap(true) + '<div class="controls">' + option("flow-prev", t("Předchozí")) + option("flow-next", t("Další úsek")) + '</div><p id="flow-copy" class="callout" aria-live="polite"></p>')}
-    ${card(t("Chlopně v průběhu cyklu"), '<div class="controls">' + select("valves", t("Fáze"), valves.map(([name], i) => [i, name])) + '</div><p id="valves-copy" class="callout" aria-live="polite"></p>' + source(t("Heart anatomy, sn. 4–54 · Zápočet, s. 1")))}
-    </div>${card(t("Anatomie a fyziologie"), noteCards(anatomy))}</div>`;
+  target.innerHTML = `<div class="stack"><div id="blood-flow"></div>${anatomyExplorer()}
+    ${card(t("Anatomie a fyziologie"), noteCards(anatomy))}</div>`;
   mountAnatomyExplorer(target);
-  let position = 0;
-  const show = () => {
-    target.querySelectorAll("[data-route]").forEach(node => node.style.opacity = Number(node.dataset.route) === position ? 1 : .22);
-    $("flow-copy").textContent = flow[position];
-    $("flow-prev").disabled = position === 0;
-    $("flow-next").textContent = position === flow.length - 1 ? t("Začít znovu") : t("Další úsek");
-  };
-  $("flow-prev").onclick = () => { position--; show(); };
-  $("flow-next").onclick = () => { position = (position + 1) % flow.length; show(); };
-  $("valves").onchange = () => { $("valves-copy").textContent = valves[$("valves").value][1]; };
-  $("valves").onchange();
-  show();
+  return mountFlow($("blood-flow"));
 }
 
 function rhythmAtlas(target) {
@@ -424,7 +363,7 @@ function leadPage(target) {
       <g id="lead-axes"></g><path id="vcg-loop" fill="none" stroke="${colors.blue}" stroke-width="2"/><path id="mean-axis" fill="none" stroke="${colors.accent}" stroke-width="3"/><circle id="axis-end" r="4" fill="${colors.accent}"/>
     </svg>` + t('<label for="axis">Elektrická osa <output id="angle-value"></output></label><input id="axis" type="range" min="-180" max="180" value="60"><p id="axis-hint" class="callout" aria-live="polite"></p>') + legend([[colors.accent, t("Výsledný směr")], [colors.blue, t("Schematická smyčka QRS")]]))}
     ${card(t("Projekce téhož modelového stahu"), '<div class="controls">' + select("lead-order", t("Řazení"), [["regular",t("Standardní")],["cabrera","Cabrera"]]) + select("lead-active", t("Zobrazený svod"), []) + '</div>' + canvas("projection", t("Modelová projekce QRS")) + '<div id="lead-values" class="table-wrap"></div>')}
-    </div>${card(t("Jak vzniká dvanáct svodů"), noteCards(leadNotes) + source(t('Lead systems, sn. 2–46 · Zápočet, s. 1 · <a href="https://doi.org/10.1016/j.jacc.2007.01.024">AHA, technologie EKG a Cabrera</a>')))}</div>`;
+    </div><div id="lead-electrodes"></div>${card(t("Jak vzniká dvanáct svodů"), noteCards(leadNotes) + source(t('Lead systems, sn. 2–46 · Zápočet, s. 1 · <a href="https://doi.org/10.1016/j.jacc.2007.01.024">AHA, technologie EKG a Cabrera</a>')))}</div>`;
   const update = () => {
     const theta = +$("axis").value;
     const leads = order[$("lead-order").value];
@@ -466,13 +405,14 @@ function leadPage(target) {
   $("lead-order").onchange = reorder;
   $("lead-active").onchange = update;
   reorder();
+  return mountElectrodes($("lead-electrodes"));
 }
 
 function acquisitionPage(target) {
   const steps = [t("Elektroda"), t("Rozhraní"), t("Zesilovač"), "DRL", t("Filtr a převodník"), t("Nadvzorkování"), t("Komprese")];
   target.innerHTML = `<div class="stack">
     ${card(t("Snímací řetězec"), '<div class="controls" id="acq-steps">' + steps.map((name, i) => option("acq-" + i, name)).join("") + '</div><div id="acq-copy" class="callout" aria-live="polite"></div>' + source(t("ECG acquisition HW, s. 2–68 · Zápočet, s. 2")))}
-    <div class="grid">
+    <div id="acquisition-lab"></div><div class="grid">
     ${card(t("Souhlasný a rozdílový signál"), t('<label for="cmrr">Potlačení CMRR <output id="cmrr-value"></output></label><input id="cmrr" type="range" min="20" max="100" step="10" value="60">') + canvas("amp", t("Rozdílová složka EKG s příměsí souhlasného signálu")) + '<p id="amp-copy" class="source"></p>')}
     ${card(t("Softwarová akvizice"), t('<p class="callout">Výklad nadvzorkování a komprese v této části vychází ze zadání zkouškových okruhů a externích technických podkladů (Analog Devices AN-2003 a AHA).</p>') + noteCards(acquisition.slice(5)) + source(t('<a href="https://www.analog.com/en/resources/app-notes/an-2003.html">Analog Devices AN-2003</a> · <a href="https://doi.org/10.1016/j.jacc.2007.01.024">AHA, technologie EKG</a>')))}
     </div></div>`;
@@ -494,6 +434,7 @@ function acquisitionPage(target) {
   $("cmrr").oninput = update;
   step(0);
   update();
+  return mountAcquisition($("acquisition-lab"));
 }
 
 function quiz(target) {
