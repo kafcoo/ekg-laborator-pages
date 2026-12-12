@@ -2,7 +2,7 @@ import { t, language, setLanguage } from "./i18n.js";
 import { canvas, colors, details, fmt, legend, plot, select, clearPlots, redrawPlots } from "./plot.js";
 import { atlas, normalCycle, sample, sinus } from "./rhythms.js";
 import { anatomy, leadNotes, acquisition, curriculum, questions } from "./lessons.js";
-import { examTopics } from "./exam.js";
+import { study, tr } from "./study.js";
 import { anatomyExplorer, mountAnatomyExplorer, tissueOverlay, tissuePlayback } from "./heart.js";
 import { renderAtlasPair } from "./atlas-comparison.js";
 import { filterLab, qrsLab, hrvLab, opticalLab } from "./labs.js";
@@ -45,7 +45,7 @@ const option = (id, text) => `<button type="button" id="${id}">${text}</button>`
 
 const pages = {
   vedeni: [t("Převodní systém"), "⌁", t("Sleduj cestu vzruchu srdcem a jeho stopu ve svodu II. Přehraj jeden srdeční cyklus nebo jej projdi krok po kroku."), conduction],
-  zkouska: [t("Otázky ke zkoušce"), "▤", t("Zkus nejdřív odpovědět vlastními slovy. Pak rozbal vzorovou odpověď nebo si téma projdi v navazující lekci."), examPage],
+  zkouska: [t("Otázky ke zkoušce"), "▤", t("Zkus nejdřív odpovědět vlastními slovy. Pak rozbal vzorovou odpověď nebo si téma projdi v navazující lekci."), study],
   atlas: [t("Atlas rytmů"), "≋", t("Vyber libovolné dva rytmy. Porovnej jejich vlny na společné ose a pak si odkryj intervaly, mechanismus a rozlišovací znaky."), rhythmAtlas],
   anatomie: [t("Anatomie a oběh"), "♡", t("Projdi cestu krve oběma polovinami srdce a sleduj, které chlopně se během cyklu otevírají."), anatomyPage],
   svody: [t("Svody a elektrická osa"), "⊕", t("Otoč elektrickým vektorem a porovnej projekce téhož stahu v šesti končetinových svodech."), leadPage],
@@ -62,8 +62,8 @@ $("nav").innerHTML = Object.entries(pages).map(([key, [label, icon]]) =>
   `<a href="#${key}"><span class="nav-icon" aria-hidden="true">${icon}</span>${label}</a>`).join("");
 
 let leave;
-function render() {
-  const hash = location.hash.slice(1);
+function render(reset = false) {
+  const [hash, route] = location.hash.slice(1).split("/");
   if (hash === "obsah") return;
   const key = Object.hasOwn(pages, hash) ? hash : "vedeni";
   leave?.();
@@ -77,7 +77,39 @@ function render() {
   });
   view.innerHTML = hero(title, intro) + '<div id="module"></div>';
   const target = $("module");
-  const cleanup = setup(target);
+  if (!["zkouska","test","zdroje"].includes(key)) {
+    const n = Number(route);
+    const back = n >= 1 && n <= 14 && Number.isInteger(n) ?
+      `<a href="#zkouska/return">← ${tr("Zpět na otázku","Back to question")} ${n}</a>` : "";
+    target.insertAdjacentHTML("beforebegin", `<div class="controls">${back}
+      <button id="restart">${tr("Obnovit pokus","Reset experiment")}</button></div>`);
+    $("restart").onclick = () => render(true);
+  }
+  const cleanup = setup(target,route);
+  if (route && key !== "zkouska" && !reset) Promise.resolve(cleanup).then(()=>{
+    if (!target.isConnected) return;
+    const set = (id,value) => {
+      const field = $(id);
+      if (!field) return;
+      field.value = value;
+      field.dispatchEvent(new Event(field.type==="range"?"input":"change"));
+    };
+    switch (+route) {
+      case 2: set("valves",2); $("valves")?.closest("section").scrollIntoView(); break;
+      case 3: target.querySelector(".details-grid")?.scrollIntoView(); break;
+      case 4: set("clock",300); break;
+      case 5: set("image-mode","delta"); break;
+      case 6: set("lead-active","aVF"); break;
+      case 7: set("axis",-20); break;
+      case 8: set("filter-section","mains"); break;
+      case 9: $("acq-2")?.click(); break;
+      case 10: $("acq-1")?.click(); break;
+      case 11: $("acq-5")?.click(); break;
+      case 12: set("filter-section","drift"); break;
+      case 13: set("case","pvc"); set("compare-case","mobitz1"); $("ladder-toggle")?.click(); break;
+      case 14: set("hrv-source","long"); set("hrv-chart","poincare"); break;
+    }
+  });
   leave = typeof cleanup === "function" ? cleanup : null;
 }
 window.addEventListener("hashchange", () => {
@@ -202,7 +234,7 @@ function conduction(target) {
   phases.forEach(([t], i) => $("phase-" + i).onclick = () => move(Math.round(t * 1000)));
   $("play").onclick = () => {
     if (playing) { stop(); return; }
-    if (time >= 850) time = 0;
+    if (time >= 850) { time = 0; phase = -1; }
     playing = true;
     $("play").textContent = t("Pozastavit");
     let previous = performance.now(), progress = time;
@@ -280,6 +312,28 @@ function rhythmAtlas(target) {
     renderAtlasPair(target, $("case").value, $("compare-case").value, revealed);
     $("reveal").textContent = revealed ? t("Skrýt vysvětlení") : t("Zobrazit vysvětlení");
   }
+  const blind = document.createElement("button");
+  blind.textContent = tr("Hádat rytmus","Guess the rhythm");
+  $("reveal").after(blind);
+  let guessing = false;
+  blind.onclick = () => {
+    guessing = !guessing;
+    blind.textContent = guessing ? tr("Odkrýt názvy","Reveal names") : tr("Hádat rytmus","Guess the rhythm");
+    for (const el of target.querySelectorAll(".atlas-selectors,#swap-rhythms,#ladder-toggle,#reveal")) el.hidden = guessing;
+    if (guessing) {
+      revealed = ladderOn = false;
+      const keys = Object.keys(atlas).filter(k=>k!=="sinus");
+      $("case").value = keys[Math.floor(Math.random()*keys.length)];
+      $("compare-case").value = "sinus";
+      $("case").onchange();
+      target.querySelectorAll(".atlas-trace").forEach(panel=>{
+        const heading = panel.querySelector("h3");
+        const label = (panel.querySelector("canvas").id.startsWith("case-")?"A":"B") + " · " + heading.textContent.split(" · ").at(-1);
+        heading.textContent = label;
+        panel.querySelector("canvas").setAttribute("aria-label",label);
+      });
+    } else { revealed=true; drawPair(); }
+  };
   const ladder = () => {
     $("ladder-panel").hidden = !ladderOn;
     $("ladder-toggle").textContent = ladderOn ? t("Skrýt žebříček") : t("Otevřít žebříček");
@@ -420,7 +474,7 @@ function acquisitionPage(target) {
     ${card(t("Snímací řetězec"), '<div class="controls" id="acq-steps">' + steps.map((name, i) => option("acq-" + i, name)).join("") + '</div><div id="acq-copy" class="callout" aria-live="polite"></div>' + source(t("ECG acquisition HW, s. 2–68 · Zápočet, s. 2")))}
     <div class="grid">
     ${card(t("Souhlasný a rozdílový signál"), t('<label for="cmrr">Potlačení CMRR <output id="cmrr-value"></output></label><input id="cmrr" type="range" min="20" max="100" step="10" value="60">') + canvas("amp", t("Rozdílová složka EKG s příměsí souhlasného signálu")) + '<p id="amp-copy" class="source"></p>')}
-    ${card(t("Softwarová akvizice"), t('<p class="callout">Samostatná prezentace k softwarové akvizici v dodané sadě chybí. K doplnění kurzu prosím přilož příslušné slajdy.</p>') + noteCards(acquisition.slice(5)) + source(t('<a href="https://www.analog.com/en/resources/app-notes/an-2003.html">Analog Devices AN-2003</a> · <a href="https://doi.org/10.1016/j.jacc.2007.01.024">AHA, technologie EKG</a>')))}
+    ${card(t("Softwarová akvizice"), t('<p class="callout">Výklad nadvzorkování a komprese v této části vychází ze zadání zkouškových okruhů a externích technických podkladů (Analog Devices AN-2003 a AHA).</p>') + noteCards(acquisition.slice(5)) + source(t('<a href="https://www.analog.com/en/resources/app-notes/an-2003.html">Analog Devices AN-2003</a> · <a href="https://doi.org/10.1016/j.jacc.2007.01.024">AHA, technologie EKG</a>')))}
     </div></div>`;
   const step = n => {
     const [name, text] = acquisition[n];
@@ -440,27 +494,6 @@ function acquisitionPage(target) {
   $("cmrr").oninput = update;
   step(0);
   update();
-}
-
-function examPage(target) {
-  const groups = [
-    [t("Anatomie a fyziologie srdce"), examTopics.slice(0, 7)],
-    [t("Snímání a analýza srdeční činnosti"), examTopics.slice(7)],
-  ];
-  let number = 0;
-  target.innerHTML = `<div class="stack exam-topics">
-    ${groups.map(([title, topics]) => card(title, topics.map(topic => {
-      const { question, answer } = topic[language];
-      return `<details>
-        <summary>${++number}. ${question}</summary>
-        <div class="exam-answer">
-          ${answer.map(paragraph => `<p>${paragraph}</p>`).join("")}
-          <p class="source">${topic.reference} · <a href="#${topic.lesson}">${pages[topic.lesson][0]}</a></p>
-        </div>
-      </details>`;
-    }).join(""))).join("")}
-    <p class="source"><a href="https://docs.google.com/document/d/1lTwFdSu3awtTty969v8Q8Wis-IYoMk_smw9c7_-wT5E/mobilebasic">MPA-DVK – exam topics</a></p>
-  </div>`;
 }
 
 function quiz(target) {
@@ -504,7 +537,7 @@ function sourcesPage(target) {
     <thead><tr><th>Bod osnovy</th><th>Lekce</th><th>Opora v materiálech</th></tr></thead><tbody>
     ${curriculum.map(([subject, key, reference]) => `<tr><td>${subject}</td><td><a href="#${key}">${pages[key][0]}</a></td><td>${reference}</td></tr>`).join("")}
     </tbody></table></div>` + source(t("MPA-DVK – Exam Topics, s. 1–2 a MPC-DVK – Zápis k zápočtu, s. 1–5")))}
-    ${card(t("Doplňující zdroje a mezery"), t`<p>Výklad nadvzorkování, komprese a části o Cabrerovi vychází z externích technických zdrojů. K těmto tématům prosím doplň samostatné slajdy softwarové akvizice, pokud jsou k dispozici.</p>
+    ${card(t("Doplňující zdroje a mezery"), t`<p>Výklad nadvzorkování, komprese a části o Cabrerově řazení vychází ze zkouškových okruhů, zápisu k zápočtu a níže uvedených externích technických zdrojů.</p>
     <ul><li><a href="https://www.analog.com/en/resources/app-notes/an-2003.html">Analog Devices AN-2003 · nadvzorkování v ADC</a></li>
     <li><a href="https://doi.org/10.1016/j.jacc.2007.01.024">AHA · technologie, komprese a zobrazení EKG</a></li>
     <li><a href="https://pubmed.ncbi.nlm.nih.gov/3997178/">Pan a Tompkins · původní detektor</a></li>

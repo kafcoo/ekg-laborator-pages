@@ -79,3 +79,24 @@ assert.equal(rr.length, 73);
 close(cumulative(rr).at(-1), 7.594);
 assert.equal((await readFile(new URL("data/optical.i16", import.meta.url))).byteLength, 4100000);
 console.log(`Ověřeno: ${Object.keys(atlas).length} karet, pilotní intervaly, QRS, HRV, filtrace a velikost optických dat.`);
+
+const { examTopics } = await import("./exam.js");
+const { guide } = await import("./guide.js");
+assert.equal(examTopics.length,14);
+assert.equal(guide.length,examTopics.length);
+assert.equal(new Set(guide.map(row=>row.id)).size,guide.length);
+const app = await readFile(new URL("app.js",import.meta.url),"utf8");
+for (const [i,row] of guide.entries()) {
+  assert.match(row.id,/^[a-z-]+$/);
+  const topic=examTopics[i];
+  assert.ok(app.includes("  "+topic.lesson+": ["),"Missing route "+topic.lesson);
+  assert.ok(topic.reference.trim());
+  for(const lang of ["cs","en"]){
+    assert.equal(row[lang].length,6);
+    assert.ok(topic[lang].answer.length>0);
+    for(const text of [...row[lang],topic[lang].question,...topic[lang].answer]) assert.ok(text.trim().length);
+  }
+}
+close(timeStats([800,850,800,850]).rmssd,50);
+assert.ok(Math.abs(Math.cos((-30-60)*Math.PI/180))<1e-12);
+console.log("Ověřeno 14 dvojjazyčných otázek, lekce, doplňující úlohy a příklady.");

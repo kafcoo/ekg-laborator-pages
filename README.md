@@ -28,3 +28,13 @@ Numerické kontroly lze zopakovat příkazem `node verify.mjs` v moderním Node.
 Při změně zdrojových dat spusť `python3 prepare_data.py` s NumPy a SciPy v prostředí, kde funguje sousední knihovna `py-ecg-detectors`. Skript čte podklady v nadřazeném adresáři a obnoví připravené soubory v `data/`. Pro běžné použití stačí příkaz ke spuštění serveru uvedený výše.
 
 Statickou distribuční složku pro Sites vytvoří příkaz `node build.mjs`.
+
+## Zkoušení a měření
+
+V [otázkách](https://kafcoo.github.io/ekg-laborator-pages/?lang=cs#zkouska) vyber pořadí nebo losování. Vedle nápovědy a ústní odpovědi najdeš interaktivní model, podrobný výklad, častou chybu a doplňující úlohu. Pro odkaz na konkrétní otázku použij například `#zkouska/7`. Odkaz do lekce nastaví související pokus. V téže kartě se můžeš vrátit k rozečtené odpovědi.
+
+Hodnocení se ukládá jen v tomto prohlížeči a sdílí se mezi češtinou a angličtinou. Dalším stisknutím vybraného hodnocení ho zrušíš. Filtr slabých míst zahrnuje volby Váhám a Zopakovat. Změny hodnocení během losování se promítnou do dalšího výběru.
+
+Na grafech s odečtem vyber dva body kliknutím nebo šipkami a klávesou Enter. Δ udává časový odstup. Klávesa Esc měření smaže. V optické laboratoři vybere kliknutí do stopy konkrétní snímek. Grafy s odlišnými časovými základnami se měří samostatně.
+
+Kontroly vizualizací spustíš příkazy `node verify-visual.mjs cs` a `node verify-visual.mjs en`. Pro kontrolu rozhraní po buildu spusť `node verify-browser.cjs` s dostupným balíčkem playwright-core a odpovídajícím WebKitem. Volitelná proměnná DVK_SCREENSHOTS určuje existující složku pro kontrolní snímky.
