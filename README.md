@@ -9,7 +9,15 @@ cd ekg-laborator
 python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
-Otevři [EKG laboratoř na localhostu](http://127.0.0.1:8765/). Stačí moderní prohlížeč a Python 3 pro lokální server. Data pro lekce jsou už v adresáři `data/`. Internet potřebuješ pouze pro otevření odkazovaných externích zdrojů. Server zastavíš klávesami Ctrl+C.
+Otevři [EKG laboratoř na localhostu](http://127.0.0.1:8765/). Stačí moderní prohlížeč a Python 3 pro lokální server. Data pro lekce jsou už v adresáři `data/`. Internet potřebuješ pro hru EKG Surfers a pro otevření externích zdrojů. Server zastavíš klávesami Ctrl+C.
+
+## Struktura repozitáře
+
+- `src/` obsahuje vstup aplikace a moduly výukových laboratoří, studijní části a sdíleného kódu.
+- `styles/` obsahuje styly aplikace.
+- `games/` obsahuje samostatnou stránku EKG Surfers. Z aplikace ji otevřeš na záložce **Hra EKG Surfers**. Hra načítá Three.js a písma z internetu.
+- `assets/` obsahuje ilustrace a `data/` připravená měření a signály.
+- `scripts/` obsahuje kontroly a skript pro obnovu výukových dat. Protokol kontroly je v `docs/`.
 
 ## Práce s lekcemi
 
@@ -23,11 +31,11 @@ Otevři [EKG laboratoř na localhostu](http://127.0.0.1:8765/). Stačí moderní
 
 ## Kontrola a přepočet dat
 
-Numerické kontroly lze zopakovat příkazem `node verify.mjs` v moderním Node.js. Výsledky a omezení jsou v [protokolu kontroly](PROTOKOL.md).
+Numerické kontroly lze zopakovat příkazem `node scripts/verify.mjs` v moderním Node.js. Výsledky a omezení jsou v [protokolu kontroly](docs/PROTOKOL.md).
 
-Při změně zdrojových dat spusť `python3 prepare_data.py` s NumPy a SciPy v prostředí, kde funguje sousední knihovna `py-ecg-detectors`. Skript čte podklady v nadřazeném adresáři a obnoví připravené soubory v `data/`. Pro běžné použití stačí příkaz ke spuštění serveru uvedený výše.
+Při změně zdrojových dat spusť `python3 scripts/prepare_data.py` s NumPy a SciPy v prostředí, kde funguje sousední knihovna `py-ecg-detectors`. Skript čte podklady v nadřazeném adresáři a obnoví připravené soubory v `data/`. Pro běžné použití stačí příkaz ke spuštění serveru uvedený výše.
 
-Statickou distribuční složku pro Sites vytvoří příkaz `node build.mjs`.
+Příkaz `node build.mjs` sestaví čistou složku `dist/` pro Sites a GitHub Pages. Větev `source` obsahuje zdrojové soubory. Větev `main` obsahuje výstup z `dist/` pro GitHub Pages.
 
 ## Zkoušení a měření
 
@@ -37,7 +45,7 @@ Hodnocení se ukládá jen v tomto prohlížeči a sdílí se mezi češtinou a 
 
 Na grafech s odečtem vyber dva body kliknutím nebo šipkami a klávesou Enter. Δ udává časový odstup. Klávesa Esc měření smaže. V optické laboratoři vybere kliknutí do stopy konkrétní snímek. Grafy s odlišnými časovými základnami se měří samostatně.
 
-Kontroly vizualizací spustíš příkazy `node verify-visual.mjs cs` a `node verify-visual.mjs en`. Pro kontrolu rozhraní po buildu spusť `node verify-browser.cjs` s dostupným balíčkem playwright-core a odpovídajícím WebKitem. Volitelná proměnná DVK_SCREENSHOTS určuje existující složku pro kontrolní snímky.
+Kontroly vizualizací spustíš příkazy `node scripts/verify-visual.mjs cs` a `node scripts/verify-visual.mjs en`. Pro kontrolu rozhraní po buildu spusť `node scripts/verify-browser.cjs` s dostupným balíčkem playwright-core a odpovídajícím WebKitem. Volitelná proměnná DVK_SCREENSHOTS určuje existující složku pro kontrolní snímky.
 
 ## Anatomické mapy a snímání
 

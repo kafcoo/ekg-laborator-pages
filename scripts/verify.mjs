@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { atlas, measureRhythm, normalCycle, sample } from "./rhythms.js";
-import { cumulative, longIntervals, matchPeaks, timeStats, welch } from "./analysis.js";
+import { atlas, measureRhythm, normalCycle, sample } from "../src/labs/rhythms.js";
+import { cumulative, longIntervals, matchPeaks, timeStats, welch } from "../src/shared/analysis.js";
 
 const close = (actual, expected, epsilon = 1e-9) => {
   assert.ok(Math.abs(actual - expected) < epsilon, `${actual} ≠ ${expected}`);
 };
-const data = async name => JSON.parse(await readFile(new URL("data/" + name + ".json", import.meta.url), "utf8"));
+const data = async name => JSON.parse(await readFile(new URL("../data/" + name + ".json", import.meta.url), "utf8"));
 
 close(normalCycle.q[0].t - normalCycle.p[0].t, .16);
 const pvc = atlas.pvc.events.q;
@@ -77,15 +77,15 @@ assert.ok(at50Hz(recording.notch) / at50Hz(recording.raw) < .002);
 const rr = await data("rr");
 assert.equal(rr.length, 73);
 close(cumulative(rr).at(-1), 7.594);
-assert.equal((await readFile(new URL("data/optical.i16", import.meta.url))).byteLength, 4100000);
+assert.equal((await readFile(new URL("../data/optical.i16", import.meta.url))).byteLength, 4100000);
 console.log(`Ověřeno: ${Object.keys(atlas).length} karet, pilotní intervaly, QRS, HRV, filtrace a velikost optických dat.`);
 
-const { examTopics } = await import("./exam.js");
-const { guide } = await import("./guide.js");
+const { examTopics } = await import("../src/study/exam.js");
+const { guide } = await import("../src/study/guide.js");
 assert.equal(examTopics.length,14);
 assert.equal(guide.length,examTopics.length);
 assert.equal(new Set(guide.map(row=>row.id)).size,guide.length);
-const app = await readFile(new URL("app.js",import.meta.url),"utf8");
+const app = await readFile(new URL("../src/app.js",import.meta.url),"utf8");
 for (const [i,row] of guide.entries()) {
   assert.match(row.id,/^[a-z-]+$/);
   const topic=examTopics[i];
@@ -101,8 +101,8 @@ close(timeStats([800,850,800,850]).rmssd,50);
 assert.ok(Math.abs(Math.cos((-30-60)*Math.PI/180))<1e-12);
 console.log("Ověřeno 14 dvojjazyčných otázek, lekce, doplňující úlohy a příklady.");
 
-const {acquisitionSnapshot} = await import("./acquisition.js");
-const {electrodeLeads} = await import("./electrodes.js");
+const {acquisitionSnapshot} = await import("../src/labs/acquisition.js");
+const {electrodeLeads} = await import("../src/labs/electrodes.js");
 const preset = {hum:50,mismatch:2,cmrr:60,gain:500,drl:false,center:true};
 const open = acquisitionSnapshot(preset);
 const closed = acquisitionSnapshot({...preset,drl:true});

@@ -1,7 +1,7 @@
-import { language, t } from "./i18n.js";
-import { average, cumulative, longIntervals, matchPeaks, timeStats, welch } from "./analysis.js";
-import { bounds, canvas, colors, details, fmt, legend, metric, plot, plotX, select } from "./plot.js";
-import { filterNotes, hrvNotes, opticalNotes } from "./lessons.js";
+import { language, t } from "../shared/i18n.js";
+import { average, cumulative, longIntervals, matchPeaks, timeStats, welch } from "../shared/analysis.js";
+import { bounds, canvas, colors, details, fmt, legend, metric, plot, plotX, select } from "../shared/plot.js";
+import { filterNotes, hrvNotes, opticalNotes } from "../study/lessons.js";
 import { ecg, normalCycle, sample, sinus } from "./rhythms.js";
 
 const source = text => t`<p class="source">Podklady · ${text}</p>`;

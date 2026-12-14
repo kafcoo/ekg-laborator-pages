@@ -1,9 +1,11 @@
 const {webkit}=require('playwright-core');
 const fs=require('node:fs'), assert=require('node:assert/strict');
+const {join}=require('node:path');
+const dist=join(__dirname,'../dist');
 const server=require('node:http').createServer((req,res)=>{
  let path=req.url.split('?')[0];if(path==='/')path='/index.html';
  if(!/^\/[a-zA-Z0-9._/-]+$/.test(path)||path.includes('..'))return res.writeHead(404).end();
- const file='dist'+path;
+ const file=join(dist,path);
  if(!fs.existsSync(file))return res.writeHead(404).end();
  res.setHeader('content-type',({'js':'text/javascript','css':'text/css','html':'text/html','svg':'image/svg+xml','json':'application/json'})[path.split('.').pop()]||'application/octet-stream');
  fs.createReadStream(file).pipe(res)

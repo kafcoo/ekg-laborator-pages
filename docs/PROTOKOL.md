@@ -1,6 +1,6 @@
 # Protokol kontroly EKG laboratoře
 
-Kontrolu provedl Codex. Ověření zahrnuje porovnání s materiály kurzu, deterministické kontroly v `verify.mjs`, přepočet signálů v SciPy a uživatelský průchod v Chromu přes lokální HTTP server.
+Kontrolu provedl Codex. Ověření zahrnuje porovnání s materiály kurzu, deterministické kontroly v `scripts/verify.mjs`, přepočet signálů v SciPy a uživatelský průchod v Chromu přes lokální HTTP server.
 
 | Položka | Očekávání | Výsledek |
 | --- | --- | --- |

@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
-import { pathToFileURL } from "node:url";
-import { resolve } from "node:path";
 globalThis.location = { href: `https://example.test/?lang=${process.argv[2]}` };
-const { visual, mountVisuals } = await import(pathToFileURL(resolve("visual.js")));
+const { visual, mountVisuals } = await import("../src/study/visual.js");
 const assertRender = (demo, index, body) => {
   assert.ok(body.length > 100, `demo ${demo} option ${index} is empty`);
   assert.doesNotMatch(body, /\bNaN\b|\bInfinity\b|\bundefined\b/, `demo ${demo} option ${index} contains invalid values`);

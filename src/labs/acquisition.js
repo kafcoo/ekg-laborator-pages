@@ -1,5 +1,5 @@
-import { language } from "./i18n.js";
-import { bounds, canvas, colors, fmt, legend, metric, plot } from "./plot.js";
+import { language } from "../shared/i18n.js";
+import { bounds, canvas, colors, fmt, legend, metric, plot } from "../shared/plot.js";
 import { sample, sinus } from "./rhythms.js";
 
 const loc = (cs, en) => language === "en" ? en : cs;

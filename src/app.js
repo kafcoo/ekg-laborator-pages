@@ -1,15 +1,15 @@
-import { t, language, setLanguage } from "./i18n.js";
-import { canvas, colors, details, fmt, legend, plot, select, clearPlots, redrawPlots } from "./plot.js";
-import { atlas, normalCycle, sample, sinus } from "./rhythms.js";
-import { anatomy, leadNotes, acquisition, curriculum, questions } from "./lessons.js";
-import { study, tr } from "./study.js";
-import { anatomyExplorer, mountAnatomyExplorer } from "./heart.js";
-import { conductionMap, conductionGuide, mountConduction } from "./conduction.js";
-import { mountFlow } from "./flow.js";
-import { mountElectrodes } from "./electrodes.js";
-import { mountAcquisition } from "./acquisition.js";
-import { renderAtlasPair } from "./atlas-comparison.js";
-import { filterLab, qrsLab, hrvLab, opticalLab } from "./labs.js";
+import { t, language, setLanguage } from "./shared/i18n.js";
+import { canvas, colors, details, fmt, legend, plot, select, clearPlots, redrawPlots } from "./shared/plot.js";
+import { atlas, normalCycle, sample, sinus } from "./labs/rhythms.js";
+import { anatomy, leadNotes, acquisition, curriculum, questions } from "./study/lessons.js";
+import { study, tr } from "./study/study.js";
+import { anatomyExplorer, mountAnatomyExplorer } from "./labs/heart.js";
+import { conductionMap, conductionGuide, mountConduction } from "./labs/conduction.js";
+import { mountFlow } from "./labs/flow.js";
+import { mountElectrodes } from "./labs/electrodes.js";
+import { mountAcquisition } from "./labs/acquisition.js";
+import { renderAtlasPair } from "./labs/atlas-comparison.js";
+import { filterLab, qrsLab, hrvLab, opticalLab } from "./labs/labs.js";
 
 const $ = id => document.getElementById(id);
 const view = $("view");
@@ -64,8 +64,8 @@ const pages = {
 };
 
 function gamePage(target) {
-  target.innerHTML = '<div class="game-frame"><iframe src="ekg-surfers.html" title="EKG Surfers" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>' +
-    '<p class="game-note"><a href="ekg-surfers.html" target="_blank" rel="noopener">Otevřít hru na celou obrazovku</a></p>';
+  target.innerHTML = '<div class="game-frame"><iframe src="games/ekg-surfers.html" title="EKG Surfers" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>' +
+    '<p class="game-note"><a href="games/ekg-surfers.html" target="_blank" rel="noopener">Otevřít hru na celou obrazovku</a></p>';
   const frame = target.querySelector("iframe");
   frame.addEventListener("load", () => frame.focus());
 }

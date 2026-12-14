@@ -1,4 +1,4 @@
-import { t } from "./i18n.js";
+import { t } from "../shared/i18n.js";
 const wave = (t, left, right, amplitude) => {
   if (t <= left || t >= right) return 0;
   return amplitude * Math.sin(Math.PI * (t - left) / (right - left)) ** 1.3;

@@ -7,14 +7,14 @@ import numpy as np
 from scipy import signal
 from scipy.io import loadmat
 
-HERE = Path(__file__).resolve().parent
-COURSE = HERE.parent
+REPO = Path(__file__).resolve().parents[1]
+COURSE = REPO.parent
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(COURSE / "py-ecg-detectors"))
 from ecgdetectors import Detectors
 
 FS = 1000
-OUT = HERE / "data"
+OUT = REPO / "data"
 
 
 def save(name, data):

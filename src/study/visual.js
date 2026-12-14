@@ -1,6 +1,6 @@
-import { language, numberLocale } from "./i18n.js";
-import { atlas, normalCycle, sample } from "./rhythms.js";
-import { cumulative, longIntervals, timeStats, welch } from "./analysis.js";
+import { language, numberLocale } from "../shared/i18n.js";
+import { atlas, normalCycle, sample } from "../labs/rhythms.js";
+import { cumulative, longIntervals, timeStats, welch } from "../shared/analysis.js";
 
 const copy = (cs, en) => language === "en" ? en : cs;
 const number = (value, maximumFractionDigits = 2) =>

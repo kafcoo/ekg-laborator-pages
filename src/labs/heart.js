@@ -1,4 +1,4 @@
-import { t } from "./i18n.js";
+import { t } from "../shared/i18n.js";
 
 // Front-facing cutaway. The right heart appears on the viewer's left.
 const cutaway = { width: 533, height: 641 };
