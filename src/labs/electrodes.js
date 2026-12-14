@@ -132,7 +132,7 @@ export function mountElectrodes(root) {
   const axisLead = root.closest(".stack")?.querySelector("#lead-active") ?? document.querySelector("#lead-active");
   const source = `<p class="source">${tr("Podklady", "Sources")} · ECG acquisition HW, ${tr("s.", "pp.")} 62–67 ·
     <a href="https://www.jacc.org/doi/10.1016/j.jacc.2007.01.024">AHA</a> ·
-    <a href="https://standards.theiteh.com/catalog/standards/iec/07fdf12a-07ca-436b-b4db-13c957bd6b8c/iec-60601-2-27-2011">IEC 60601-2-27, ${tr("tab.", "table")} 201.102</a></p>`;
+    <a href="https://webstore.iec.ch/en/publication/2638">IEC 60601-2-27, ${tr("tab.", "table")} 201.102</a></p>`;
   root.innerHTML = `<section class="card electrode-studio">
     <h2>${tr("10 elektrod a 12 svodů", "10 electrodes and 12 leads")}</h2>
     <p class="electrode-intro">${tr("Vyber elektrodu pro její polohu a značení. Výběrem svodu zvýrazníš elektrody, ze kterých se vypočítá.", "Select an electrode to inspect its location and label. Select a lead to highlight the electrodes from which it is derived.")}</p>
