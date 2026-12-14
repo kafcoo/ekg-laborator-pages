@@ -1,4 +1,4 @@
-import { language } from "./i18n.js";
+import { language } from "../shared/i18n.js";
 
 const tr = (cs, en) => language === "en" ? en : cs;
 

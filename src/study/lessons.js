@@ -1,4 +1,4 @@
-import { t } from "./i18n.js";
+import { t } from "../shared/i18n.js";
 export const anatomy = [
   [t("Uložení, velikost a stěna"), t("Srdce leží v mediastinu mezi plícemi, zčásti vlevo od střední roviny. Velikostí odpovídá zhruba pěsti (v přednášce délka kolem 12 cm a šířka 8–9 cm). Hmotnost dospělého srdce se pohybuje přibližně kolem 230–340 g podle tělesné stavby. Dutinu vystýlá endokard, stah zajišťuje myokard a povrch tvoří epikard. Perikard srdce obaluje.")],
   [t("Dutiny a tok krve"), t("Duté žíly → pravá síň → trojcípá chlopeň → pravá komora → pulmonální chlopeň → plíce → plicní žíly → levá síň → mitrální chlopeň → levá komora → aortální chlopeň → tělo.")],

@@ -1,4 +1,4 @@
-import { language, t } from "./i18n.js";
+import { language, t } from "../shared/i18n.js";
 import { examTopics } from "./exam.js";
 import { guide } from "./guide.js";
 import { visual, mountVisuals } from "./visual.js";

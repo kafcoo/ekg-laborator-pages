@@ -1,7 +1,7 @@
-import { t } from "./i18n.js";
+import { t } from "../shared/i18n.js";
 import { atlasNotes } from "./atlas-notes.js";
 import { atlas, measureRhythm, sample, sinus } from "./rhythms.js";
-import { canvas, colors, fmt, plot } from "./plot.js";
+import { canvas, colors, fmt, plot } from "../shared/plot.js";
 
 const plotY = [-1.25, 1.55];
 const stroke = [colors.accent, colors.alternate];

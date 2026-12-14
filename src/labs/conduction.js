@@ -1,4 +1,4 @@
-import { language } from "./i18n.js";
+import { language } from "../shared/i18n.js";
 
 const tr=(a,b)=>language==="en"?b:a;
 // Coordinates follow the anterior cutaway in assets/heart-cutaway.svg.
