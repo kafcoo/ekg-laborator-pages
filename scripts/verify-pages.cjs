@@ -2,9 +2,12 @@ const assert = require("node:assert/strict");
 const { readFile } = require("node:fs/promises");
 const { createServer } = require("node:http");
 const { dirname, extname, join, resolve, sep } = require("node:path");
-const { chromium, webkit } = require("playwright");
+const { chromium } = require("playwright");
+const { launchWebKit } = require("./launch-webkit.cjs");
 
 const dist = resolve(__dirname, "../dist");
+const source = resolve(__dirname, "..");
+const sourceDirs = new Set(["src", "styles", "assets", "data", "games"]);
 const pages = new URL("https://kafcoo.github.io/ekg-laborator-pages/");
 const gamePath = "games/ekg-surfers.html";
 const threeRoot = resolve(dirname(require.resolve("three")), "..");
@@ -18,7 +21,7 @@ const contentTypes = {
   ".svg": "image/svg+xml",
 };
 
-async function serveBuild(request, response) {
+async function serveApp(request, response, smoke) {
   try {
     const { pathname } = new URL(request.url, pages);
     if (!pathname.startsWith(pages.pathname)) {
@@ -26,8 +29,10 @@ async function serveBuild(request, response) {
       return;
     }
     const relative = decodeURIComponent(pathname.slice(pages.pathname.length)) || "index.html";
-    const file = resolve(dist, relative);
-    if (!file.startsWith(dist + sep)) {
+    const root = smoke ? source : dist;
+    const file = resolve(root, relative);
+    if (!file.startsWith(root + sep) ||
+        (smoke && relative !== "index.html" && !sourceDirs.has(file.slice(root.length + 1).split(sep)[0]))) {
       response.writeHead(404).end();
       return;
     }
@@ -189,13 +194,14 @@ async function checkMistakeLinks(page, game, base, routes, embedded) {
 
 async function run(base) {
   const useWebKit = process.env.PAGES_TEST_BROWSER === "webkit";
-  const browser = useWebKit ? await webkit.launch() : await chromium.launch({
+  const browser = useWebKit ? await launchWebKit() : await chromium.launch({
     args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
   });
   const errors = [];
   const loaded = new Set();
+  let context;
   try {
-    const context = await browser.newContext();
+    context = await browser.newContext();
     context.setDefaultTimeout(15000);
     // Exercise the real game with its pinned Three.js files. External sites and fonts
     // are outside the internal link check and cannot make deployment flaky.
@@ -245,20 +251,69 @@ async function run(base) {
     if (errors.length) console.error(errors.join("\n"));
     throw error;
   } finally {
-    await browser.close();
+    try {
+      await context?.close();
+    } finally {
+      await browser.close();
+    }
   }
 }
 
+async function smokeWebKit(base) {
+  const browser = await launchWebKit();
+  try {
+    for (const [name, width, height] of [["desktop", 1366, 900], ["mobile", 390, 844]]) {
+      const context = await browser.newContext({
+        viewport: { width, height },
+        hasTouch: name === "mobile",
+        reducedMotion: "reduce",
+      });
+      try {
+        await context.route("https://**/*", route => route.abort());
+        const page = await context.newPage();
+        const errors = [];
+        page.on("pageerror", error => errors.push(error.message));
+        const url = new URL("?lang=cs#vedeni", base);
+        const response = await page.goto(url.href, { timeout: 10000 });
+        assert.ok(response?.ok(), `HTTP error loading ${url}`);
+        await page.locator('#nav a[aria-current="page"][href="#vedeni"]').waitFor({ timeout: 5000 });
+        assert.deepEqual(await page.evaluate(() => [innerWidth, innerHeight]), [width, height]);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        assert.ok(overflow <= 1, `${name}: horizontal overflow of ${overflow}px`);
+        const themeBefore = await page.locator("html").getAttribute("data-theme");
+        const toggle = page.locator("#theme-toggle");
+        if (name === "mobile") await toggle.tap({ timeout: 5000 });
+        else await toggle.click({ timeout: 5000 });
+        assert.equal(await page.locator("html").getAttribute("data-theme"), themeBefore === "dark" ? "light" : "dark");
+        const directory = process.env.DVK_SCREENSHOTS;
+        const screenshot = await page.screenshot({ timeout: 5000, path: directory && join(directory, `webkit-${name}.png`) });
+        assert.equal(screenshot.subarray(1, 4).toString(), "PNG");
+        assert.deepEqual(errors, [], "Script errors in the EKG app");
+        console.log(`WebKit ${browser.version()} headless · ${name} ${width}×${height} · interaction and PNG OK`);
+      } finally {
+        await context.close();
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+  assert.equal(browser.isConnected(), false);
+  console.log("WebKit browser and contexts closed");
+}
+
 async function main() {
-  const server = createServer(serveBuild);
+  const smoke = process.argv.includes("--webkit-smoke");
+  const server = createServer((request, response) => serveApp(request, response, smoke));
   await new Promise((resolve, reject) => {
     server.once("error", reject);
     server.listen(0, "127.0.0.1", resolve);
   });
   try {
-    await run(new URL(`http://127.0.0.1:${server.address().port}${pages.pathname}`));
+    const base = new URL(`http://127.0.0.1:${server.address().port}${pages.pathname}`);
+    if (smoke) await smokeWebKit(base);
+    else await run(base);
   } finally {
-    server.close();
+    await new Promise(resolve => server.close(resolve));
   }
 }
 

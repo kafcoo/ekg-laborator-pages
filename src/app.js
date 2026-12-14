@@ -1,3 +1,4 @@
+import { reader } from "./study/reader.js";
 import { t, language, setLanguage } from "./shared/i18n.js";
 import { canvas, colors, details, fmt, legend, plot, select, clearPlots, redrawPlots } from "./shared/plot.js";
 import { atlas, normalCycle, sample, sinus } from "./labs/rhythms.js";
@@ -49,6 +50,7 @@ const option = (id, text) => `<button type="button" id="${id}">${text}</button>`
 
 const pages = {
   vedeni: [t("Převodní systém"), "⌁", t("Sleduj cestu vzruchu srdcem a jeho stopu ve svodu II. Přehraj jeden srdeční cyklus nebo jej projdi krok po kroku."), conduction],
+  skripta: [tr("Skripta","Study guide"), "▥", "", reader],
   zkouska: [t("Otázky ke zkoušce"), "▤", t("Zkus nejdřív odpovědět vlastními slovy. Pak rozbal vzorovou odpověď nebo si téma projdi v navazující lekci."), study],
   atlas: [t("Atlas rytmů"), "≋", t("Vyber libovolné dva rytmy. Porovnej jejich vlny na společné ose a pak si odkryj intervaly, mechanismus a rozlišovací znaky."), rhythmAtlas],
   anatomie: [t("Anatomie a oběh"), "♡", t("Projdi cestu krve oběma polovinami srdce a sleduj, které chlopně se během cyklu otevírají."), anatomyPage],
@@ -75,7 +77,7 @@ $("nav").innerHTML = Object.entries(pages).map(([key, [label, icon]]) =>
 
 let leave;
 function render(reset = false) {
-  const [hash, route] = location.hash.slice(1).split("/");
+  const [hash, route, origin] = location.hash.slice(1).split("/");
   if (hash === "obsah") return;
   const key = Object.hasOwn(pages, hash) ? hash : "vedeni";
   leave?.();
@@ -87,18 +89,21 @@ function render(reset = false) {
     if (link.hash === "#" + key) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   });
-  view.innerHTML = hero(title, intro) + '<div id="module"></div>';
+  view.innerHTML = (key === "skripta" ? "" : hero(title, intro)) + '<div id="module"></div>';
   const target = $("module");
-  if (!["zkouska","test","zdroje","hra"].includes(key)) {
+  if (origin === "skripta" && /^([1-9]|1[0-4])$/.test(route)) {
+    target.insertAdjacentHTML("beforebegin", `<a class="reader-back" href="#skripta/${route}/return">← ${tr("Zpět do skript","Back to study guide")} · ${route}</a>`);
+  }
+  if (!["skripta","zkouska","test","zdroje","hra"].includes(key)) {
     const n = Number(route);
-    const back = n >= 1 && n <= 14 && Number.isInteger(n) ?
+    const back = origin !== "skripta" && n >= 1 && n <= 14 && Number.isInteger(n) ?
       `<a href="#zkouska/return">← ${tr("Zpět na otázku","Back to question")} ${n}</a>` : "";
     target.insertAdjacentHTML("beforebegin", `<div class="controls">${back}
       <button id="restart">${tr("Obnovit pokus","Reset experiment")}</button></div>`);
     $("restart").onclick = () => render(true);
   }
-  const cleanup = setup(target,route);
-  if (route && key !== "zkouska" && !reset) Promise.resolve(cleanup).then(()=>{
+  const cleanup = setup(target,route,origin);
+  if (route && key !== "skripta" && key !== "zkouska" && !reset) Promise.resolve(cleanup).then(()=>{
     if (!target.isConnected) return;
     const set = (id,value) => {
       const field = $(id);
@@ -111,7 +116,7 @@ function render(reset = false) {
       case 3: target.querySelector(".details-grid")?.scrollIntoView(); break;
       case 4: set("clock",300); break;
       case 5: set("image-mode","delta"); break;
-      case 6: set("lead-active","aVF"); $("lead-electrodes").scrollIntoView(); break;
+      case 6: set("lead-active","aVF"); if (origin !== "skripta") $("lead-electrodes")?.scrollIntoView(); break;
       case 7: set("axis",-20); break;
       case 8: set("filter-section","mains"); break;
       case 9: $("acq-2")?.click(); break;

@@ -1,3 +1,4 @@
+import { chapters } from "./chapters/index.js";
 import { language, t } from "../shared/i18n.js";
 import { examTopics } from "./exam.js";
 import { guide } from "./guide.js";
@@ -24,7 +25,7 @@ function topic(i, single) {
     ${fold(tr("Nápověda","Hint"),p(hint))}
     ${fold(tr("Ústní odpověď · 30–60 s","Oral answer · 30–60 s"),p(oral)+`<p class="callout">${memo}</p>`)}
     ${visual(n)}
-    ${fold(tr("Podrobné vysvětlení","Full explanation"),answer.map(p).join("")+`<p class="source">${t(item.reference)}</p>`)}
+    ${fold(tr("Podrobné vysvětlení","Full explanation"),answer.map(p).join("")+`<p class="source">${t(item.reference)}</p>${chapters.has(guide[i].id) ? `<a href="#skripta/${n}">${tr("Přečíst kapitolu ve skriptech","Open study guide")} →</a>` : ""}`)}
     ${fold(tr("Na co si dát pozor","Common pitfall"),p(trap))}
     ${fold(tr("Doplňující otázka","Follow-up question"),p(extra)+fold(tr("Řešení","Solution"),p(solution)))}
     <div class="controls q-actions"><a class="action" href="#${item.lesson}/${n}" data-lab="${n}">${tr("Vyzkoušet v laboratoři","Try in the lab")} →</a></div>

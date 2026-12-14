@@ -1,6 +1,12 @@
 # EKG laboratoř pro MPC-DVK
 
-Česká výuková aplikace k převodnímu systému, svodům, rytmům a zpracování EKG. Učivo a zdroje jsou propojené s oběma stranami zkouškových okruhů přímo v aplikaci. Atlas používá syntetické rytmové proužky, filtrace měření ze cvičení a optické mapování pořízená data izolovaného srdce.
+Česko-anglická výuková aplikace k převodnímu systému, svodům, rytmům a zpracování EKG. Učivo a zdroje jsou propojené s oběma stranami zkouškových okruhů přímo v aplikaci. Atlas používá syntetické rytmové proužky, filtrace měření ze cvičení a optické mapování pořízená data izolovaného srdce.
+
+## Skripta ke zkoušce
+
+[Česká skripta](https://kafcoo.github.io/ekg-laborator-pages/?lang=cs#skripta/1) a [English study guide](https://kafcoo.github.io/ekg-laborator-pages/?lang=en#skripta/1) pokrývají všech 14 otázek. Z kapitoly můžeš otevřít odpovídající otázku nebo laboratoř. Přepnutí jazyka zachová vybranou kapitolu.
+
+Po sestavení aplikace spustíš kontrolu obou jazykových verzí v projektovém WebKitu příkazem `node scripts/verify-reader.mjs`.
 
 ## Spuštění
 
@@ -46,7 +52,17 @@ npm run build
 npm run verify:pages
 ```
 
-Na macOS můžeš pro lokální kontrolu použít WebKit. Nainstaluj ho příkazem `npx playwright install webkit` a spusť `PAGES_TEST_BROWSER=webkit npm run verify:pages`.
+### Lokální WebKit na macOS
+
+Po `npm ci` nainstaluj WebKit odpovídající projektovému Playwrightu příkazem `npx --no-install playwright install webkit`. Spouštěj ho přes projektový Playwright s výchozí cestou k prohlížeči. Jeho launcher nastaví cesty k přibalenému WebKit frameworku.
+
+```bash
+node scripts/verify-pages.cjs --webkit-smoke
+```
+
+Krátká kontrola otevře aktuální zdrojovou aplikaci na localhostu v headless WebKitu, ověří mobilní i desktopový viewport, přepne motiv a pořídí dva snímky. Nastav `DVK_SCREENSHOTS` na adresář, pokud chceš PNG uložit. Pro úplnou kontrolu sestavené aplikace spusť po buildu `PAGES_TEST_BROWSER=webkit npm run verify:pages`.
+
+V Codexu na macOS požádej už pro první příkaz, který spouští WebKit, o schválení běhu mimo sandbox (`sandbox_permissions: "require_escalated"` u `exec_command`). Sandbox může při registraci WebKitu v AppKitu vyvolat systémový dialog i v headless režimu. Při zamítnutí schválení může uživatel spustit stejný příkaz v Terminálu. Po pádu nejprve zkontroluj nové záznamy v `~/Library/Logs/DiagnosticReports/`. Podrobnosti jsou v [hlášení Codexu #64112](https://github.com/openai/codex/issues/64112).
 
 ## Zkoušení a měření
 
@@ -56,7 +72,7 @@ Hodnocení se ukládá jen v tomto prohlížeči a sdílí se mezi češtinou a 
 
 Na grafech s odečtem vyber dva body kliknutím nebo šipkami a klávesou Enter. Δ udává časový odstup. Klávesa Esc měření smaže. V optické laboratoři vybere kliknutí do stopy konkrétní snímek. Grafy s odlišnými časovými základnami se měří samostatně.
 
-Kontroly vizualizací spustíš příkazy `node scripts/verify-visual.mjs cs` a `node scripts/verify-visual.mjs en`. Pro kontrolu rozhraní po buildu spusť `node scripts/verify-browser.cjs` s dostupným balíčkem playwright-core a odpovídajícím WebKitem. Volitelná proměnná DVK_SCREENSHOTS určuje existující složku pro kontrolní snímky.
+Kontroly vizualizací spustíš příkazy `node scripts/verify-visual.mjs cs` a `node scripts/verify-visual.mjs en`. Pro kontrolu rozhraní po buildu spusť `node scripts/verify-browser.cjs` s projektovým Playwrightem a odpovídajícím WebKitem. Volitelná proměnná `DVK_SCREENSHOTS` určuje existující složku pro kontrolní snímky.
 
 ## Anatomické mapy a snímání
 

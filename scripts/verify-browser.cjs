@@ -1,4 +1,4 @@
-const {webkit}=require('playwright-core');
+const { launchWebKit } = require("./launch-webkit.cjs");
 const fs=require('node:fs'), assert=require('node:assert/strict');
 const {join}=require('node:path');
 const dist=join(__dirname,'../dist');
@@ -11,8 +11,9 @@ const server=require('node:http').createServer((req,res)=>{
  fs.createReadStream(file).pipe(res)
 });
 server.listen(0,'127.0.0.1',async()=>{
-const browser=await webkit.launch({timeout:10000});
+let browser;
 try {
+browser=await launchWebKit();
 const url='http://127.0.0.1:'+server.address().port+'/';
 const errors=[];
 for(const [width,lang] of [[360,'cs'],[768,'en'],[1440,'cs'],[360,'en'],[768,'cs'],[1440,'en']]){
@@ -188,5 +189,14 @@ for(const [width,lang] of [[360,'cs'],[768,'en'],[1440,'cs'],[360,'en'],[768,'cs
  await page.close();
 }
 assert.deepEqual(errors,[]);
-}finally{await browser.close();server.close()}
+} catch (error) {
+ console.error(error);
+ process.exitCode = 1;
+} finally {
+ try {
+  await browser?.close();
+ } finally {
+  server.close();
+ }
+}
 });
