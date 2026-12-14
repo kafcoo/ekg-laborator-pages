@@ -35,7 +35,18 @@ Numerické kontroly lze zopakovat příkazem `node scripts/verify.mjs` v modern�
 
 Při změně zdrojových dat spusť `python3 scripts/prepare_data.py` s NumPy a SciPy v prostředí, kde funguje sousední knihovna `py-ecg-detectors`. Skript čte podklady v nadřazeném adresáři a obnoví připravené soubory v `data/`. Pro běžné použití stačí příkaz ke spuštění serveru uvedený výše.
 
-Příkaz `node build.mjs` sestaví čistou složku `dist/` pro Sites a GitHub Pages. Větev `source` obsahuje zdrojové soubory. Větev `main` obsahuje výstup z `dist/` pro GitHub Pages.
+Příkaz `node build.mjs` sestaví čistou složku `dist/` pro Sites a GitHub Pages. GitHub Actions kontroluje pull requesty do větve `source`. Po nahrání změny do této větve nasadí stejný sestavený výstup na GitHub Pages, pokud kontrola projde.
+
+Kontrola otevře všechny záložky v češtině a angličtině pod stejnou cestou jako na GitHub Pages. Ověří interní odkazy a načtení dat, obrázků, stylů a skriptů, včetně odkazů z přehledu chyb ve vložené i samostatné hře. Pro kontrolu hry používá připnutou verzi Three.js z testovacích závislostí.
+
+```bash
+npm ci
+npx playwright install chromium
+npm run build
+npm run verify:pages
+```
+
+Na macOS můžeš pro lokální kontrolu použít WebKit. Nainstaluj ho příkazem `npx playwright install webkit` a spusť `PAGES_TEST_BROWSER=webkit npm run verify:pages`.
 
 ## Zkoušení a měření
 

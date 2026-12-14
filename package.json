@@ -1,0 +1,13 @@
+{
+  "name": "ekg-laborator",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "verify:pages": "node scripts/verify-pages.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.57.0",
+    "three": "0.170.0"
+  },
+  "type": "module"
+}
