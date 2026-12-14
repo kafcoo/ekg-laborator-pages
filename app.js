@@ -60,7 +60,15 @@ const pages = {
   optika: [t("Optické mapování"), "⊞", t("Vyber pixel v záznamu izolovaného srdce a porovnej jeho jas v čase s odvozenou mapou aktivace."), opticalLab],
   test: [t("Procvičování"), "✓", t("Zkus neanotovaný proužek a ověř si principy z obou stran zkouškových okruhů."), quiz],
   zdroje: [t("Osnova a zdroje"), "▤", t("Najdi lekci k jednotlivým bodům zkoušky, podklady a stav doplnění."), sourcesPage],
+  hra: [t("Hra EKG Surfers"), "▶", t("Uteč policajtovi a Mitral Wolfovi a odpovídej na otázky ze všech lekcí. Ovládání: šipky a mezerník, na mobilu swipe."), gamePage],
 };
+
+function gamePage(target) {
+  target.innerHTML = '<div class="game-frame"><iframe src="ekg-surfers.html" title="EKG Surfers" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>' +
+    '<p class="game-note"><a href="ekg-surfers.html" target="_blank" rel="noopener">Otevřít hru na celou obrazovku</a></p>';
+  const frame = target.querySelector("iframe");
+  frame.addEventListener("load", () => frame.focus());
+}
 
 $("nav").innerHTML = Object.entries(pages).map(([key, [label, icon]]) =>
   `<a href="#${key}"><span class="nav-icon" aria-hidden="true">${icon}</span>${label}</a>`).join("");
@@ -81,7 +89,7 @@ function render(reset = false) {
   });
   view.innerHTML = hero(title, intro) + '<div id="module"></div>';
   const target = $("module");
-  if (!["zkouska","test","zdroje"].includes(key)) {
+  if (!["zkouska","test","zdroje","hra"].includes(key)) {
     const n = Number(route);
     const back = n >= 1 && n <= 14 && Number.isInteger(n) ?
       `<a href="#zkouska/return">← ${tr("Zpět na otázku","Back to question")} ${n}</a>` : "";
