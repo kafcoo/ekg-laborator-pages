@@ -48,6 +48,9 @@ export default {
       { q: "Co je svod II?",
         options: ["Elektroda na levé noze.", "Napětí naměřené v jednom místě těla.", "Rozdíl potenciálů levá noha − pravá ruka.", "Průměr všech končetinových elektrod."],
         correct: 2, why: "Svod není místo na těle, ale rozdíl potenciálů: II = F − R (levá noha − pravá ruka). Jedna elektroda je kladná a druhá záporná; průměr více elektrod používají až Goldbergerovy a hrudní svody." },
+      { q: "Jak se Cabrerovo řazení svodů liší od standardního?",
+        options: ["Řadí svody podle anatomie (aVL, I, −aVR, II, aVF, III); −aVR vyplní mezeru mezi I a II.", "Používá jiné elektrody než standardní EKG.", "Zobrazuje jen hrudní svody V1–V6.", "Obrací polaritu všech svodů."],
+        correct: 0, why: "Jde o stejné svody v jiném pořadí: Cabrera je seřadí podle úhlu pohledu na srdce a −aVR doplní mezeru mezi I a II. Žádné nové elektrody nepřibývají." },
     ],
   },
   en: {
@@ -97,6 +100,9 @@ export default {
       { q: "What is lead II?",
         options: ["The electrode on the left leg.", "The voltage measured at a single point on the body.", "The potential difference left leg − right arm.", "The mean of all limb electrodes."],
         correct: 2, why: "A lead is not a place on the body but a potential difference: II = F − R (left leg − right arm). One electrode is positive and the other negative; averaging several electrodes is only done in the Goldberger and chest leads." },
+      { q: "How does the Cabrera lead arrangement differ from the standard one?",
+        options: ["It orders the leads anatomically (aVL, I, −aVR, II, aVF, III); −aVR fills the gap between I and II.", "It uses different electrodes than the standard ECG.", "It shows only the chest leads V1–V6.", "It inverts the polarity of all leads."],
+        correct: 0, why: "These are the same leads in a different order: Cabrera arranges them by viewing angle on the heart and −aVR fills the gap between I and II. No new electrodes are added." },
     ],
   },
 };

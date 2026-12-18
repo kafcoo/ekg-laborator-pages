@@ -41,7 +41,7 @@ export function startPage(target, pages) {
         <ul>
           <li>${tr("<b>Na cvičení:</b> otevři jednotku podle tématu hodiny, projdi „Úkoly v laboratoři“ a pak blok „Na cvičení“, který navazuje na zadání v e-learningu.", "<b>In the seminar:</b> open the unit for the day's topic, work through “Tasks in this lab”, then the “In the seminar” block, which links to the e-learning assignment.")}</li>
           <li>${tr("<b>K přednášce:</b> „Co se naučíš“ a „Minimum základů“ shrnují, co si z přednášky odnést.", "<b>With the lecture:</b> “What you will learn” and “Basics for newcomers” summarise what to take away from the lecture.")}</li>
-          <li>${tr("<b>Před zkouškou:</b> „Zkontroluj se“ v každé jednotce, pak skripta a otázky ke zkoušce.", "<b>Before the exam:</b> “Check yourself” in each unit, then the study guide and the exam questions.")}</li>
+          <li>${tr("<b>Před zkouškou:</b> <a href=\"#test\">Procvičování</a> (testy A–D s otázkami ze všech jednotek), pak skripta a otázky ke zkoušce.", "<b>Before the exam:</b> <a href=\"#test\">Practice</a> (tests A–D with questions from every unit), then the study guide and the exam questions.")}</li>
         </ul></section>
       <section class="card"><h2>${tr("Doporučené pořadí", "Recommended order")}</h2>
         <p>${tr("Jednotky jdou v pořadí přednášek a cvičení. Každá končí odkazem na další, takže můžeš jít od začátku do konce bez hledání.", "The units follow the order of the lectures and seminars. Each one ends with a link to the next, so you can go from start to finish without searching.")}</p>

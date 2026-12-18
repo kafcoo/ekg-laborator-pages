@@ -2,7 +2,7 @@ import { reader } from "./study/reader.js";
 import { t, language, setLanguage } from "./shared/i18n.js";
 import { canvas, colors, details, fmt, legend, plot, select, clearPlots, redrawPlots } from "./shared/plot.js";
 import { atlas, normalCycle, sample, sinus } from "./labs/rhythms.js";
-import { anatomy, leadNotes, acquisition, curriculum, questions } from "./study/lessons.js";
+import { anatomy, leadNotes, acquisition, curriculum } from "./study/lessons.js";
 import { study, tr } from "./study/study.js";
 import { anatomyExplorer, mountAnatomyExplorer } from "./labs/heart.js";
 import { conductionMap, conductionGuide, mountConduction } from "./labs/conduction.js";
@@ -13,6 +13,7 @@ import { renderAtlasPair } from "./labs/atlas-comparison.js";
 import { filterLab, qrsLab, hrvLab, opticalLab } from "./labs/labs.js";
 import { unitTop, unitBottom } from "./study/unit-frame.js";
 import { startPage } from "./study/start.js";
+import { practiceTests } from "./study/practice.js";
 
 const $ = id => document.getElementById(id);
 const view = $("view");
@@ -63,7 +64,7 @@ const pages = {
   detekce: [t("Detekce QRS"), "⌖", t("Porovnej značky dvou detektorů a projdi, jak z EKG vznikne kandidát na QRS a lokalizovaná R značka."), qrsLab],
   hrv: [t("Variabilita rytmu"), "∿", t("Přejdi od značek R přes intervaly RR a kontrolu kvality až k tachogramu, grafům a ukazatelům HRV."), hrvLab],
   optika: [tr("Akční potenciál a optické mapování","Action potential and optical mapping"), "⊞", t("Vyber pixel v záznamu izolovaného srdce a porovnej jeho jas v čase s odvozenou mapou aktivace."), opticalLab],
-  test: [t("Procvičování"), "✓", t("Zkus neanotovaný proužek a ověř si principy z obou stran zkouškových okruhů."), quiz],
+  test: [t("Procvičování"), "✓", tr("Čtyři testy A–D s otázkami ze všech jednotek a neanotovaný proužek na rozpoznání rytmu.","Four tests A–D with questions from every unit, and an unlabelled strip for rhythm recognition."), quiz],
   zdroje: [t("Osnova a zdroje"), "▤", t("Najdi lekci k jednotlivým bodům zkoušky, podklady a stav doplnění."), sourcesPage],
   hra: [t("Hra EKG Surfers"), "▶", t("Uteč policajtovi a Mitral Wolfovi a odpovídej na otázky ze všech lekcí. Ovládání: šipky a mezerník, na mobilu swipe."), gamePage],
 };
@@ -470,10 +471,8 @@ function quiz(target) {
   target.innerHTML = `<div class="stack">
     ${card(t("Neanotovaný proužek"), '<div class="controls">' + select("quiz-strip", t("Ukázka"), [["0","A"],["1","B"],["2","C"]]) + option("strip-answer", t("Odkrýt řešení")) + '</div>' +
     t('<p class="muted">Syntetický svod II. Najdi odchylku v rytmu a vysvětli, jak vznikla.</p>') + canvas("blind", t("Neanotovaný výukový proužek")) + '<p id="strip-result" class="callout" hidden aria-live="polite"></p>')}
-    ${card(t("Otázky k zápočtu"), t`<form id="quiz-form">${questions.map(([question, choices], i) => `<fieldset><legend>${question}</legend>
-      ${choices.map((choice, j) => `<label><input type="radio" name="q-${i}" value="${j}" required> ${choice}</label>`).join("")}
-      <p id="answer-${i}" class="callout" hidden></p></fieldset>`).join("")}
-    <button class="primary">Vyhodnotit odpovědi</button> <output id="quiz-score" aria-live="polite"></output></form>` + source(t("Exam Topics, s. 1–2 · Zápočet, s. 5")))}</div>`;
+    ${card(tr("Testy A–D", "Tests A–D"), '<div id="practice"></div>' + source(t("Exam Topics, s. 1–2 · Zápočet, s. 5")))}</div>`;
+  practiceTests($("practice"), pages);
   const update = reveal => {
     const scene = sampleQuiz[Number($("quiz-strip").value)];
     $("strip-result").hidden = !reveal;
@@ -484,20 +483,6 @@ function quiz(target) {
   };
   $("quiz-strip").onchange = () => update(false);
   $("strip-answer").onclick = () => update($("strip-result").hidden);
-  $("quiz-form").onsubmit = event => {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    let score = 0;
-    questions.forEach(([, choices, correct, explanation], i) => {
-      const result = $("answer-" + i);
-      const match = Number(form.get("q-" + i)) === correct;
-      if (match) score++;
-      const [opening, closing] = language === "en" ? ["“", "”"] : ["„", "“"];
-      result.textContent = (match ? t("Správně. ") : t("Správná odpověď je ") + opening + choices[correct] + closing + ". ") + explanation;
-      result.hidden = false;
-    });
-    $("quiz-score").value = t`${score} z ${questions.length} správně`;
-  };
   update(false);
 }
 

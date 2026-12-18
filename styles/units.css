@@ -34,3 +34,6 @@
   .start-unit { grid-template-columns: 2rem minmax(0, 1fr); }
   .start-topics { grid-column: 2; white-space: normal; }
 }
+.unit-practice { margin: 0; color: var(--muted); }
+.question-tag { display: inline-block; margin-right: .35rem; padding: .05rem .45rem; border-radius: 999px; background: var(--accent-surface); color: var(--accent); font-size: .75rem; font-weight: 700; vertical-align: .1em; }
+.practice-score { margin: .5rem 0 0; font-weight: 650; }

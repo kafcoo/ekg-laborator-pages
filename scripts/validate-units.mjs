@@ -23,7 +23,7 @@ for (const key of keys) {
     const lab = x.lab || {};
     for (const f of ["name", "moodle", "watch"]) if (!lab[f]) fail(key, `${lang}.lab.${f} empty`);
     if (!("notebook" in lab)) fail(key, `${lang}.lab.notebook missing (use null)`);
-    if (!Array.isArray(x.check) || x.check.length !== 3) fail(key, `${lang}.check must have exactly 3 questions`);
+    if (!Array.isArray(x.check) || x.check.length !== 4) fail(key, `${lang}.check must have exactly 4 questions (one per practice test A–D)`);
     else x.check.forEach((c, i) => {
       if (!c.q || !c.why || !Array.isArray(c.options) || c.options.length < 3 || c.options.length > 4) fail(key, `${lang}.check[${i}] needs q, why, 3–4 options`);
       if (!Number.isInteger(c.correct) || c.correct < 0 || c.correct >= (c.options?.length || 0)) fail(key, `${lang}.check[${i}].correct out of range`);

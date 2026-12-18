@@ -30,7 +30,7 @@ export function unitTop(key) {
     ${list(text.goals)}
     <div class="unit-more">
       <details><summary>${tr("Minimum základů pro nováčky", "Basics for newcomers")}</summary><p>${text.basics}</p></details>
-      <details><summary>${tr("Klíčové pojmy CZ → EN (zkouška je v angličtině)", "Key terms EN → CZ")}</summary>
+      <details><summary>${tr("Klíčové pojmy CZ → EN", "Key terms EN → CZ")}</summary>
         <table class="unit-terms"><tbody>${terms}</tbody></table></details>
     </div>
   </section>`;
@@ -43,11 +43,6 @@ export function unitBottom(key, pages) {
   const next = unitOrder[unitOrder.indexOf(key) + 1];
   const tasks = text.tasks.map((task, i) => `<li><p>${task.do}</p>
     <details><summary>${tr("Co bys měl vidět", "What you should see")}</summary><p>${task.answer}</p></details></li>`).join("");
-  const checks = text.check.map((item, i) => `<fieldset data-correct="${item.correct}">
-    <legend>${i + 1}. ${item.q}</legend>
-    ${item.options.map((option, j) => `<label><input type="radio" name="check-${key}-${i}" value="${j}"> ${option}</label>`).join("")}
-    <p class="callout unit-feedback" hidden aria-live="polite" data-why="${item.why.replace(/"/g, "&quot;")}"></p>
-  </fieldset>`).join("");
   const lab = text.lab;
   const links = [
     next ? `<a class="action primary" href="#${next}">${tr("Další jednotka", "Next unit")}: ${pages[next][0]} →</a>`
@@ -61,9 +56,19 @@ export function unitBottom(key, pages) {
       <p>${lab.moodle}</p>
       ${lab.notebook ? `<p>${tr("Notebook", "Notebook")}: <code>${lab.notebook}</code></p>` : ""}
       <p><b>${tr("Všimni si", "Notice")}:</b> ${lab.watch}</p></section>
-    <section class="card unit-check"><h2>${tr("Zkontroluj se", "Check yourself")}</h2>${checks}</section>
+    <p class="unit-practice">${tr("Otázky k této jednotce najdeš v <a href=\"#test\">Procvičování</a> (testy A–D).", "Questions on this unit are in <a href=\"#test\">Practice</a> (tests A–D).")}</p>
     <nav class="unit-next" aria-label="${tr("Další krok", "Next step")}">${links}</nav>
   </div>`;
+}
+
+// One multiple-choice question with instant feedback (used by the practice tests).
+// `item` is { q, options, correct, why }; `why` comes from the app's own data.
+export function choiceQuestion(item, name, number, tag = "") {
+  return `<fieldset data-correct="${item.correct}">
+    <legend>${number}. ${tag ? `<span class="question-tag">${tag}</span> ` : ""}${item.q}</legend>
+    ${item.options.map((option, j) => `<label><input type="radio" name="${name}" value="${j}"> ${option}</label>`).join("")}
+    <p class="callout unit-feedback" hidden aria-live="polite" data-why="${item.why.replace(/"/g, "&quot;")}"></p>
+  </fieldset>`;
 }
 
 // One listener for all self-check questions: instant feedback with the explanation.

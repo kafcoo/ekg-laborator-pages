@@ -47,6 +47,9 @@ export default {
       { q: "Proč pohybový artefakt nestačí odfiltrovat pásmovou propustí?",
         options: ["Je to vysokofrekvenční šum, stačí dolní propust.", "Pohyb zkreslí jen upstroke, který nepotřebujeme.", "Kryje se s akčním potenciálem v čase i ve spektru, takže ho filtrem nerozdělíš.", "Je to stejnosměrná složka, kterou odstraní horní propust."],
         correct: 2, why: "Artefakt není šum, který leží jinde ve spektru. Řeší se jinak: farmakologicky (odpojení excitace a kontrakce), mechanicky (fixace sklem) nebo zpracováním signálu z více vlnových délek (ICA)." },
+      { q: "Čím se akční potenciál buňky SA uzlu liší od pracovního myokardu komor?",
+        options: ["Má stabilní klidový potenciál −90 mV, dokud nepřijde vzruch.", "Má rychlou depolarizaci a dlouhé plató.", "Ve fázi 4 se spontánně pomalu depolarizuje, takže se buňka vybíjí sama.", "Nemá repolarizaci."],
+        correct: 2, why: "Buňky SA uzlu nemají stabilní klidový potenciál: ve fázi 4 se samy pomalu depolarizují až k prahu, a proto je SA uzel pacemaker. Pracovní myokard čeká na vzruch." },
     ],
   },
   en: {
@@ -95,6 +98,9 @@ export default {
       { q: "Why is a band-pass filter not enough to remove motion artefact?",
         options: ["It is high-frequency noise, a low-pass filter is enough.", "Motion distorts only the upstroke, which we do not need.", "It overlaps the action potential in time and in spectrum, so a filter cannot separate them.", "It is a DC component that a high-pass filter removes."],
         correct: 2, why: "The artefact is not noise lying elsewhere in the spectrum. It is handled differently: pharmacologically (uncoupling excitation and contraction), mechanically (fixation with glass) or by signal processing of several wavelengths (ICA)." },
+      { q: "How does the action potential of an SA-node cell differ from working ventricular myocardium?",
+        options: ["It has a stable resting potential of −90 mV until an impulse arrives.", "It has a rapid depolarization and a long plateau.", "In phase 4 it depolarizes slowly and spontaneously, so the cell fires on its own.", "It has no repolarization."],
+        correct: 2, why: "SA-node cells have no stable resting potential: in phase 4 they slowly depolarize on their own up to threshold, which is why the SA node is the pacemaker. Working myocardium waits for an impulse." },
     ],
   },
 };

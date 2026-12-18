@@ -47,6 +47,9 @@ export default {
       { q: "Zvýšíš CMRR na 100 dB, ale elektrody jsou stále nevyvážené (jiná impedance). Co čekáš?",
         options: ["Brum zmizí, protože CMRR je dost vysoké", "Rušení zůstane výrazné, protože se část soufázového brumu už převedla na rozdílové", "Zesílení signálu klesne", "Pomůže jen zapnutí notch filtru v zesilovači"],
         correct: 1, why: "Nevyvážené impedance elektrod převedou soufázové rušení na rozdílové před zesilovačem. To CMRR nepotlačí. CMRR navíc nikdy není nekonečné." },
+      { q: "Proč pohyb elektrody vytvoří v EKG artefakt?",
+        options: ["Pohyb zvýší síťový brum na 50 Hz.", "Pohyb změní odpor vstupu zesilovače.", "Pohyb vypne řízení pravé nohy.", "Pohyb naruší dvojvrstvu na elektrodě a změní půlčlánkové napětí; liší-li se mezi elektrodami, projde jako rozdílový signál."],
+        correct: 3, why: "Půlčlánkové napětí (asi 0,8 V) závisí na dvojvrstvě elektroda–kůže. Pohyb ji naruší, a když se napětí změní na každé elektrodě jinak, zesilovač to zesílí jako rozdílový signál." },
     ],
   },
   en: {
@@ -95,6 +98,9 @@ export default {
       { q: "You raise CMRR to 100 dB, but the electrodes are still unbalanced (different impedance). What do you expect?",
         options: ["The hum disappears, because CMRR is high enough", "Significant interference remains, because part of the common-mode hum was already converted to differential", "The signal gain drops", "Only switching on a notch filter in the amplifier helps"],
         correct: 1, why: "Unbalanced electrode impedances convert common-mode interference to differential before the amplifier, and CMRR cannot suppress that. Besides, CMRR is never infinite." },
+      { q: "Why does electrode movement create an artefact in the ECG?",
+        options: ["Movement raises the 50 Hz mains hum.", "Movement changes the input resistance of the amplifier.", "Movement switches off the right-leg drive.", "Movement disturbs the electrode double layer and changes the half-cell potential; if it differs between electrodes, it passes as a differential signal."],
+        correct: 3, why: "The half-cell potential (about 0.8 V) depends on the electrode–skin double layer. Movement disturbs it, and when the voltage changes differently at each electrode, the amplifier amplifies it as a differential signal." },
     ],
   },
 };

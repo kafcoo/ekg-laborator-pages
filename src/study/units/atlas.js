@@ -47,6 +47,9 @@ export default {
       { q: "PQ je před každým výpadkem QRS stejné a QRS vypadne náhle. O jaký typ jde?",
         options: ["AV blok II. stupně Mobitz II", "AV blok II. stupně Mobitz I", "AV blok I. stupně", "Síňová extrasystola"],
         correct: 0, why: "Mobitz II: PQ je konstantní a výpadek přijde náhle. U Mobitz I se PQ postupně prodlužuje a pak vypadne QRS. U I. stupně PQ jen trvale přesahuje 0,2 s a nic nevypadává." },
+      { q: "Co na laddergramu znamená šikmá čára zakončená příčnou čárkou?",
+        options: ["Vedení se v tom místě zastaví: blok.", "Spontánní vznik vzruchu.", "Zrychlené vedení.", "Šum v záznamu."],
+        correct: 0, why: "Šikmá čára znázorňuje vedení vzruchu v čase mezi řádky A, AV a V. Zakončení příčnou čárkou značí, že se vedení zastavilo, tedy blok." },
     ],
   },
   en: {
@@ -95,6 +98,9 @@ export default {
       { q: "The PR interval is the same before every dropped QRS and the QRS drops suddenly. Which type is it?",
         options: ["Second-degree AV block, Mobitz II", "Second-degree AV block, Mobitz I", "First-degree AV block", "Premature atrial complex"],
         correct: 0, why: "Mobitz II: PR is constant and the dropout comes suddenly. In Mobitz I the PR lengthens gradually before a QRS drops. In first-degree block the PR is just persistently over 0.2 s and nothing is dropped." },
+      { q: "What does a diagonal line ending with a short crossbar mean in a laddergram?",
+        options: ["Conduction stops at that point: a block.", "Spontaneous impulse formation.", "Accelerated conduction.", "Noise in the recording."],
+        correct: 0, why: "A diagonal line shows impulse conduction in time between the A, AV and V rows. A crossbar at its end means conduction stopped there, i.e. a block." },
     ],
   },
 };

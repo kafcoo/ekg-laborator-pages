@@ -22,4 +22,4 @@ Language object (plain text; `<b>`, `<i>`, `<sub>`, `<sup>` allowed, no other HT
 | `terms` | 6–10 pairs `[czech, english]` — always Czech first, in both language objects. |
 | `tasks` | 2–3 guided steps on the EXISTING controls of the module: `{ do: "Set … and watch …", answer: "…" }`. |
 | `lab` | `{ name, moodle, notebook, watch }`: Moodle lab title; what students do there; notebook file name or `null`; what to notice. |
-| `check` | Exactly 3 questions: `{ q, options: [3–4 strings], correct: index, why }`. |
+| `check` | Exactly 4 questions: `{ q, options: [3–4 strings], correct: index, why }`. Question i goes to practice test A, B, C, D (Procvičování), not into the unit page. |

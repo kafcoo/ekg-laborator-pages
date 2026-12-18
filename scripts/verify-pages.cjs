@@ -97,12 +97,22 @@ async function checkLessons(page, base, lang) {
 
     if (unitRoutes.includes(route)) {
       assert.equal(await page.locator(".unit-intro").count(), 1, `Missing unit intro #${route}`);
-      assert.equal(await page.locator(".unit-check fieldset").count(), 3, `Self-check needs 3 questions #${route}`);
       const targets = await page.locator(".unit-next a").evaluateAll(anchors => anchors.map(anchor => anchor.hash.slice(1).split("/")[0]));
       assert.ok(targets.length >= 1, `Missing next-step link #${route}`);
       for (const target of targets) assert.ok(routes.includes(target), `Unit #${route} links to unknown #${target}`);
-      await page.locator(".unit-check fieldset").first().locator("input").first().check();
-      assert.ok(await page.locator(".unit-feedback").first().isVisible(), `No self-check feedback #${route}`);
+    }
+
+    if (route === "test") {
+      const tests = page.locator("[data-test]");
+      assert.equal(await tests.count(), 4, "Practice needs tests A–D");
+      for (let index = 0; index < 4; index++) {
+        await tests.nth(index).click();
+        const sets = page.locator("#practice-questions fieldset");
+        assert.equal(await sets.count(), unitRoutes.length + 3, `Test ${index} needs one question per unit plus 3 review questions`);
+        await sets.first().locator("input").first().check();
+        assert.ok(await page.locator("#practice-questions .unit-feedback").first().isVisible(), `No feedback in test ${index}`);
+        assert.ok((await page.locator("#practice-score").textContent()).trim(), `No score in test ${index}`);
+      }
     }
 
     if (route === "zkouska") {

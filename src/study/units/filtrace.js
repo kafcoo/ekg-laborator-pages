@@ -47,6 +47,9 @@ export default {
       { q: "Proč se EMG nedá dobře odfiltrovat?",
         options: ["Protože jeho amplituda je vždy větší než EKG", "Protože se spektrálně překrývá s QRS, a filtr by tak ubíral i užitečný signál", "Protože 50 Hz notch ho vždy zvýrazní", "Protože se vyskytuje jen při vzorkování pod 500 Hz"],
         correct: 1, why: "Co se spektrálně neodděluje od EKG, nejde odfiltrovat bez újmy. EMG je širokopásmové a překrývá QRS, proto se řeší kompromisem, např. LP 35 Hz pro QRS nebo 25 Hz jen pro rytmus." },
+      { q: "Zúžíš pásmo notch filtru kolem 50 Hz. Co se stane s odezvou filtru?",
+        options: ["Filtr přestane potlačovat 50 Hz.", "Odezva doznívá rychleji.", "Doznívání se prodlouží, užší notch „zvoní“ déle.", "Filtr navíc odstraní EMG."],
+        correct: 2, why: "Čím užší pásmo zádrže, tím delší doznívání po průchodu strmé hrany, např. QRS. Úzký notch tedy méně zasahuje spektrum, ale může zkreslit tvar signálu v čase." },
     ],
   },
   en: {
@@ -95,6 +98,9 @@ export default {
       { q: "Why can EMG not be filtered out well?",
         options: ["Because its amplitude is always larger than the ECG", "Because it overlaps the QRS spectrally, so the filter would also remove useful signal", "Because a 50 Hz notch always emphasises it", "Because it only appears when sampling below 500 Hz"],
         correct: 1, why: "What does not separate spectrally from the ECG cannot be removed without harm. EMG is broadband and overlaps the QRS, so it is handled by compromise, e.g. LP 35 Hz for QRS or 25 Hz for rhythm only." },
+      { q: "You narrow the band of the notch filter around 50 Hz. What happens to the filter response?",
+        options: ["The filter stops suppressing 50 Hz.", "The response decays faster.", "The ringing gets longer: a narrower notch “rings” longer.", "The filter additionally removes EMG."],
+        correct: 2, why: "The narrower the stop band, the longer the ringing after a steep edge such as the QRS. A narrow notch therefore affects less of the spectrum but can distort the waveform in time." },
     ],
   },
 };

@@ -46,6 +46,9 @@ export default {
       { q: "Která část EKG odpovídá depolarizaci komor?",
         options: ["vlna P", "úsek PQ", "komplex QRS", "vlna T"],
         correct: 2, why: "QRS je depolarizace komor. P jsou síně, PQ zahrnuje zdržení v AV uzlu, T je repolarizace komor." },
+      { q: "V jakém pořadí vzruch prochází převodním systémem komor po opuštění AV uzlu?",
+        options: ["Tawarova raménka → Hisův svazek → Purkyňova vlákna.", "Hisův svazek → Tawarova raménka → Purkyňova vlákna.", "Purkyňova vlákna → Tawarova raménka → Hisův svazek.", "Hisův svazek → Purkyňova vlákna → Tawarova raménka."],
+        correct: 1, why: "Z AV uzlu vzruch pokračuje Hisovým svazkem, který se dělí na pravé a levé Tawarovo raménko, a končí v rychlých Purkyňových vláknech, která aktivují myokard komor." },
     ],
   },
   en: {
@@ -93,6 +96,9 @@ export default {
       { q: "Which part of the ECG corresponds to ventricular depolarisation?",
         options: ["P wave", "PR segment", "QRS complex", "T wave"],
         correct: 2, why: "QRS is ventricular depolarisation. P is the atria, the PR segment includes the AV-node delay, T is ventricular repolarisation." },
+      { q: "In which order does the impulse travel through the ventricular conduction system after leaving the AV node?",
+        options: ["Bundle branches → bundle of His → Purkinje fibres.", "Bundle of His → bundle branches → Purkinje fibres.", "Purkinje fibres → bundle branches → bundle of His.", "Bundle of His → Purkinje fibres → bundle branches."],
+        correct: 1, why: "From the AV node the impulse continues through the bundle of His, which divides into the right and left bundle branches, and ends in the fast Purkinje fibres that activate the ventricular myocardium." },
     ],
   },
 };

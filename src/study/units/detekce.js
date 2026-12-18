@@ -48,6 +48,9 @@ export default {
       { q: "Detektor jednou vynechá R vlnu. Co se stane v řadě RR?",
         options: ["Nic, HRV se počítá jen z průměrné tepové frekvence", "Vznikne jeden interval přibližně dvojnásobné délky, který zkreslí ukazatele HRV", "Všechny RR se zkrátí na polovinu", "Přibude jeden velmi krátký interval"],
         correct: 1, why: "Chybějící značka slije dva sousední RR do jednoho dlouhého intervalu. Chyba detekce se tak propíše do RR a do všech ukazatelů HRV." },
+      { q: "Co vyjadřuje pozitivní prediktivní hodnota (PPV) detektoru QRS?",
+        options: ["Podíl skutečných R, které detektor našel.", "Podíl správně určených intervalů RR.", "Podíl šumu odstraněného filtrem.", "Podíl nalezených R, které opravdu jsou R: TP/(TP+FP)."],
+        correct: 3, why: "PPV říká, kolik z detekcí je správných (TP/(TP+FP)), citlivost TP/(TP+FN) říká, kolik skutečných R detektor našel. Obojí vyžaduje referenční anotace." },
     ],
   },
   en: {
@@ -97,6 +100,9 @@ export default {
       { q: "A detector misses one R wave. What happens in the RR series?",
         options: ["Nothing, HRV is computed only from the mean heart rate", "One interval of roughly double length appears and distorts HRV measures", "All RR intervals are halved", "One very short interval is added"],
         correct: 1, why: "A missing mark merges two neighbouring RR intervals into one long one. A detection error thus propagates into RR and into every HRV measure." },
+      { q: "What does the positive predictive value (PPV) of a QRS detector express?",
+        options: ["The fraction of true R peaks the detector found.", "The fraction of correctly determined RR intervals.", "The fraction of noise removed by the filter.", "The fraction of detected R peaks that really are R peaks: TP/(TP+FP)."],
+        correct: 3, why: "PPV tells how many of the detections are correct (TP/(TP+FP)), whereas sensitivity TP/(TP+FN) tells how many true R peaks the detector found. Both need reference annotations." },
     ],
   },
 };
