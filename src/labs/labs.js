@@ -5,6 +5,7 @@ import { filterNotes, hrvNotes, opticalNotes } from "../study/lessons.js";
 import { ecg, normalCycle, sample, sinus } from "./rhythms.js";
 import { mountRespirationHrv } from "./respiration-hrv.js";
 import { mountThresholdLab } from "./threshold-lab.js";
+import { mountVsdSpectrum } from "./vsd-spectrum.js";
 
 const source = text => t`<p class="source">Podklady · ${text}</p>`;
 const foot = items => `<div class="details-grid">${items.map(([title, copy]) => details(title, copy)).join("")}</div>`;
@@ -646,8 +647,10 @@ export async function opticalLab(target) {
     <p class="source">Schéma toku roztoku · Optical mapping, sn. 17–20</p>`)}
     ${card(t("Pohyb ve stopě kamery"), t('<div class="controls"><label><input type="checkbox" id="opt-move" checked> Přidat pohyb</label></div>') + canvas("opt-artifact", t("Syntetická změna fluorescence s artefaktem pohybu"), "short") + t('<p class="source">Modrá křivka je výukový optický AP. Fialová zahrnuje změnu jasu při posunu tkáně v průběhu plató. Data z kamery výše zůstávají měřenou stopou.</p>'))}
     </div>
+    <div id="opt-vsd"></div>
     ${card(t("Perfuze a optická cesta"), foot(opticalNotes) + source(t("Optical mapping, sn. 2–65 · ap_propagation_rat.ipynb · Zápočet, s. 4")))}</div>`;
   const $ = id => target.querySelector("#" + id);
+  mountVsdSpectrum($("opt-vsd"));
   const model = () => {
     const node = $("ap-choice").value === "node";
     const times = node ? [0, 130, 290, 340, 395, 520, 580, 720, 870] : [0, 70, 72, 82, 100, 190, 245, 278, 325, 400];

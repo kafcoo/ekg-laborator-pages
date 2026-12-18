@@ -30,6 +30,8 @@ export default {
         answer: "Komorová buňka má strmý vzestup, plató a stabilní klidový potenciál. U SA uzlu napětí ve fázi 4 samo pomalu stoupá k prahu, proto je SA uzel centrem automacie. Komorová buňka čeká na podnět zvenku." },
       { do: "V kartě <b>Pohyb ve stopě kamery</b> zaškrtni a odškrtni <b>Přidat pohyb</b> a porovnej obě křivky.",
         answer: "Vzestup (upstroke) zůstane, ale plató a repolarizace se zkreslí, takže se změní APD. Pohyb mění jas bez změny napětí a překrývá se s akčním potenciálem v čase i ve spektru, proto ho pásmová propust neodstraní." },
+      { do: "V kartě <b>Jak se napětí změní ve světlo</b> vyber pokus <b>Filtr na vrcholu · 620 nm</b> a pak <b>Červený svah · 670 nm</b>. U obou sleduj hodnotu <b>ΔF/F</b> a graf <b>Kde na spektru je signál největší</b>. Nakonec zkus <b>Daleko na svahu · 720 nm</b> a všimni si hodnoty <b>F₀</b>.",
+        answer: "Při depolarizaci se emisní spektrum posune o několik nanometrů. Filtr na vrcholu změnu skoro nezachytí (ΔF/F kolem nuly), protože posun světlo z jedné strany vrcholu odebere a na druhé přidá. Filtr na svahu propustí jiné množství světla, řádově o jednotky procent, a znaménko závisí na straně vrcholu. Čím dál na svah, tím větší relativní změna, ale tím méně světla (F₀) a tím víc šumu. Proto je emisní filtr umístěný na svahu, ne na vrcholu, a signál je jen relativní, ne v mV. Pohyb tkáně mění jas ve stejných frekvencích jako akční potenciál, takže ho filtr neoddělí a řeší se odpojením kontrakce (blebbistatin) nebo poměrovým měřením." },
     ],
     lab: {
       name: "Optické mapování: akční potenciál u krysy",
@@ -81,6 +83,8 @@ export default {
         answer: "The ventricular cell has a steep upstroke, a plateau and a stable resting potential. In the SA node the voltage slowly rises towards threshold by itself in phase 4, which is why the SA node is the pacemaker. The ventricular cell waits for a stimulus from outside." },
       { do: "In the card <b>Motion in the camera trace</b> tick and untick <b>Add motion</b> and compare the two curves.",
         answer: "The upstroke stays, but the plateau and repolarisation are distorted, so the APD changes. Motion changes brightness without a change of voltage and overlaps the action potential in time and in spectrum, which is why a band-pass filter cannot remove it." },
+      { do: "In the card <b>How voltage turns into light</b> choose the experiment <b>Filter on the peak · 620 nm</b> and then <b>Red slope · 670 nm</b>. For both, watch <b>ΔF/F</b> and the plot <b>Where on the spectrum the signal is largest</b>. Finally try <b>Far out on the slope · 720 nm</b> and note the value of <b>F₀</b>.",
+        answer: "On depolarization the emission spectrum shifts by a few nanometres. A filter on the peak hardly registers the change (ΔF/F around zero), because the shift takes light from one side of the peak and adds it on the other. A filter on the slope passes a different amount of light, by the order of a few percent, and the sign depends on the side of the peak. The further out on the slope, the larger the relative change, but the less light (F₀) and the more noise. That is why the emission filter is placed on the slope, not on the peak, and why the signal is only relative, not in mV. Tissue motion changes brightness at the same frequencies as the action potential, so a filter cannot separate it, and it is dealt with by uncoupling contraction (blebbistatin) or by ratiometric measurement." },
     ],
     lab: {
       name: "Optical mapping: action potential in the rat",
