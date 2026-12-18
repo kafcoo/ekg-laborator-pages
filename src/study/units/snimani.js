@@ -22,6 +22,7 @@ export default {
       ["řízení pravé nohy (DRL)", "right-leg drive (DRL)"],
       ["virtuální zem", "virtual ground"],
       ["nadvzorkování", "oversampling"],
+      ["aliasing (překrytí spekter)", "aliasing"],
     ],
     tasks: [
       { do: "Vyber pokus <b>Výchozí stav</b> a vypni <b>Zapnout zpětnou vazbu DRL</b>. Sleduj hodnotu <b>Špička brumu na těle</b> a první graf.",
@@ -30,6 +31,8 @@ export default {
         answer: "Vyšší CMRR téměř nepomůže, protože rušení se převedlo na rozdílové ještě před zesilovačem. Až vyrovnání elektrod (nulový převod) rušení výrazně sníží. Nevyvážené impedance elektrod tedy mění soufázový brum na rozdílový, který zesilovač nerozliší od EKG." },
       { do: "Vyber pokus <b>Virtuální zem</b>, pak zapni <b>Virtuální zem na 1,65 V</b> a sleduj čtvrtý graf a <b>Výstupní vzorky oříznuté v celém průběhu</b>.",
         answer: "Bez virtuální země se záporné výchylky ořezávají na 0 V, s referencí 1,65 V (polovina napájení) se vejdou kladné i záporné. Rozsah je ale stále konečný, takže příliš velké zesílení ořez zase způsobí." },
+      { do: "V kartě <b>Vzorkování a aliasing</b> projdi pokusy zleva doprava: <b>Brum pod Nyquistem</b>, <b>Aliasing brumu</b>, <b>Rušení 480 Hz při 500 Hz</b>, <b>Antialiasingový filtr</b> a <b>Nadvzorkování 4×</b>. U každého sleduj hodnotu <b>V záznamu se objeví na</b> a spodní graf.",
+        answer: "Dokud rušení leží pod fs/2, zůstane v záznamu na své frekvenci a dá se odfiltrovat. Nad fs/2 se složí na |f − k · fs| (480 Hz při 500 Hz na 20 Hz, 50 Hz při 60 Hz na 10 Hz) a v záznamu vypadá jako složka EKG, takže ho digitální filtr už neodstraní. Proto antialiasingová dolní propust patří před ADC. Nadvzorkování na 2 000 Hz posune Nyquistovu frekvenci na 1 000 Hz: rušení se zachytí správně, digitální filtr ho odstraní a teprve pak se decimuje na 500 Hz. Analogový filtr přitom může být mírný." },
     ],
     lab: {
       name: "Snímání EKG",
@@ -73,6 +76,7 @@ export default {
       ["řízení pravé nohy (DRL)", "right-leg drive (DRL)"],
       ["virtuální zem", "virtual ground"],
       ["nadvzorkování", "oversampling"],
+      ["aliasing (překrytí spekter)", "aliasing"],
     ],
     tasks: [
       { do: "Choose the experiment <b>Starting point</b> and turn off <b>Enable DRL feedback</b>. Watch <b>Peak body hum</b> and the first chart.",
@@ -81,6 +85,8 @@ export default {
         answer: "Higher CMRR barely helps, because the interference was converted to differential before the amplifier. Only balancing the electrodes (zero conversion) reduces it markedly. Unbalanced electrode impedances turn common-mode hum into differential hum that the amplifier cannot tell from the ECG." },
       { do: "Choose the experiment <b>Virtual ground</b>, then turn on <b>Virtual ground at 1.65 V</b> and watch the fourth chart and <b>Output samples clipped across the run</b>.",
         answer: "Without virtual ground, negative deflections are clipped at 0 V; with a 1.65 V reference (half the supply) both positive and negative deflections fit. The range is still finite, so too much gain brings clipping back." },
+      { do: "In the <b>Sampling and aliasing</b> card go through the experiments from left to right: <b>Hum below Nyquist</b>, <b>Aliased hum</b>, <b>480 Hz noise at 500 Hz</b>, <b>Anti-aliasing filter</b> and <b>4× oversampling</b>. For each one watch <b>Appears in the record at</b> and the lower chart.",
+        answer: "As long as the interference lies below fs/2, it stays at its own frequency in the record and can be filtered out. Above fs/2 it folds to |f − k · fs| (480 Hz at 500 Hz to 20 Hz, 50 Hz at 60 Hz to 10 Hz) and looks like an ECG component in the record, so a digital filter can no longer remove it. That is why the anti-aliasing low-pass belongs before the ADC. Oversampling at 2,000 Hz moves the Nyquist frequency to 1,000 Hz: the interference is captured correctly, a digital filter removes it, and only then is the record decimated to 500 Hz. The analog filter can stay gentle." },
     ],
     lab: {
       name: "ECG acquisition",

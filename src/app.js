@@ -15,6 +15,7 @@ import { renderAtlasPair } from "./labs/atlas-comparison.js";
 import { filterLab, qrsLab, hrvLab, opticalLab } from "./labs/labs.js";
 import { unitTop, unitBottom } from "./study/unit-frame.js";
 import { startPage } from "./study/start.js";
+import { mountSampling } from "./labs/sampling.js";
 import { practiceTests } from "./study/practice.js";
 
 const $ = id => document.getElementById(id);
@@ -471,7 +472,7 @@ function acquisitionPage(target) {
   const steps = [t("Elektroda"), t("Rozhraní"), t("Zesilovač"), "DRL", t("Filtr a převodník"), t("Nadvzorkování"), t("Komprese")];
   target.innerHTML = `<div class="stack">
     ${card(t("Snímací řetězec"), '<div class="controls" id="acq-steps">' + steps.map((name, i) => option("acq-" + i, name)).join("") + '</div><div id="acq-copy" class="callout" aria-live="polite"></div>' + source(t("ECG acquisition HW, s. 2–68 · Zápočet, s. 2")))}
-    <div id="acquisition-lab"></div><div class="grid">
+    <div id="acquisition-lab"></div><div id="sampling-lab"></div><div class="grid">
     ${card(t("Souhlasný a rozdílový signál"), t('<label for="cmrr">Potlačení CMRR <output id="cmrr-value"></output></label><input id="cmrr" type="range" min="20" max="100" step="10" value="60">') + canvas("amp", t("Rozdílová složka EKG s příměsí souhlasného signálu")) + '<p id="amp-copy" class="source"></p>')}
     ${card(t("Softwarová akvizice"), t('<p class="callout">Výklad nadvzorkování a komprese v této části vychází ze zadání zkouškových okruhů a externích technických podkladů (Analog Devices AN-2003 a AHA).</p>') + noteCards(acquisition.slice(5)) + source(t('<a href="https://www.analog.com/en/resources/app-notes/an-2003.html">Analog Devices AN-2003</a> · <a href="https://doi.org/10.1016/j.jacc.2007.01.024">AHA, technologie EKG</a>')))}
     </div></div>`;
@@ -493,6 +494,7 @@ function acquisitionPage(target) {
   $("cmrr").oninput = update;
   step(0);
   update();
+  mountSampling($("sampling-lab"));
   return mountAcquisition($("acquisition-lab"));
 }
 
