@@ -1,0 +1,14 @@
+--- a/src/sim/model.js
++++ b/src/sim/model.js
+@@ -314,6 +314,11 @@
+   const gain = baseGain * (1 + mass) * viable;
+   const repol = rv ? [-0.08, -0.42, 0.24] : [0.86, -0.69, 0.55];
+   if (rv) repol[2] -= 1.19 * (1 - c.r / 100);
++  // Secondary repolarisation opposes the local depolarising moment
++  // as left-sided conduction falls behind the right bundle.
++  const reversal = kind === "v" ? clamp((c.r - c.l) / 100) : 0;
++  if (!at && reversal)
++    for (let k = 0; k < 3; k++) repol[k] += reversal * (-v[k] - repol[k]);
+   if (kind === "vt" || kind === "pvc")
+     for (let k = 0; k < 3; k++) repol[k] = -v[k];
+   return {

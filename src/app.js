@@ -54,6 +54,7 @@ const option = (id, text) => `<button type="button" id="${id}">${text}</button>`
 const pages = {
   start: [tr("Start","Start"), "◎", tr("Průvodce předmětem MPC-DVK: co se v něm naučíš, v jakém pořadí a jak laboratoř používat na cvičení i před zkouškou.","A guide to the MPC-DVK course: what you will learn, in which order, and how to use the lab in seminars and before the exam."), target => startPage(target, pages)],
   vedeni: [t("Převodní systém"), "⌁", t("Sleduj cestu vzruchu srdcem a jeho stopu ve svodu II. Přehraj jeden srdeční cyklus nebo jej projdi krok po kroku."), conduction],
+  simulator: [tr("3D laboratoř","3D laboratory"), "◇", "", simulator],
   skripta: [tr("Skripta","Study guide"), "▥", "", reader],
   zkouska: [t("Otázky ke zkoušce"), "▤", t("Zkus nejdřív odpovědět vlastními slovy. Pak rozbal vzorovou odpověď nebo si téma projdi v navazující lekci."), study],
   atlas: [tr("Arytmie a laddergram","Arrhythmias and laddergram"), "≋", t("Vyber libovolné dva rytmy. Porovnej jejich vlny na společné ose a pak si odkryj intervaly, mechanismus a rozlišovací znaky."), rhythmAtlas],
@@ -69,6 +70,21 @@ const pages = {
   hra: [t("Hra EKG Surfers"), "▶", t("Uteč policajtovi a Mitral Wolfovi a odpovídej na otázky ze všech lekcí. Ovládání: šipky a mezerník, na mobilu swipe."), gamePage],
 };
 
+function simulator(target, route) {
+  const life = new AbortController();
+  const fail = tr("Model se nepodařilo načíst. Otevři 2D mapu.","Model unavailable. Open the 2D map.");
+  target.innerHTML = '<div id="sim"><p role="status">'+tr("Načítám CT síť…","Loading CT mesh…")+'</p></div>';
+  import("./sim/ui.js").then(({mount})=>{
+    if (!life.signal.aborted) return mount(target.firstChild,route,life.signal);
+  }).catch(error=>{
+    if(life.signal.aborted)return;
+    life.abort();
+    console.error(error);
+    target.innerHTML = '<a href="#vedeni">'+fail+'</a>';
+  });
+  return () => life.abort();
+}
+
 function gamePage(target) {
   target.innerHTML = '<div class="game-frame"><iframe src="games/ekg-surfers.html" title="EKG Surfers" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>' +
     '<p class="game-note"><a href="games/ekg-surfers.html" target="_blank" rel="noopener">Otevřít hru na celou obrazovku</a></p>';
@@ -82,6 +98,7 @@ const navGroups = [
   [tr("Úvod","Introduction"), ["start"]],
   [tr("Část 1 · Srdce a jeho elektrická aktivita","Part 1 · The heart and its electrical activity"), ["anatomie","vedeni","optika","svody"]],
   [tr("Část 2 · Snímání a analýza EKG","Part 2 · ECG acquisition and analysis"), ["snimani","filtrace","detekce","hrv","atlas"]],
+  [tr("3D laboratoř (beta)","3D lab (beta)"), ["simulator"]],
   [tr("Studium a zkouška","Study and exam"), ["skripta","zkouska","test","zdroje","hra"]],
 ];
 const grouped = new Set(navGroups.flatMap(([, keys]) => keys));
@@ -105,12 +122,12 @@ function render(reset = false) {
     if (link.hash === "#" + key) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   });
-  view.innerHTML = (key === "skripta" ? "" : hero(title, intro)) + unitTop(key) + '<div id="module"></div>' + unitBottom(key, pages);
+  view.innerHTML = (["skripta","simulator"].includes(key) ? "" : hero(title, intro)) + unitTop(key) + '<div id="module"></div>' + unitBottom(key, pages);
   const target = $("module");
   if (origin === "skripta" && /^([1-9]|1[0-4])$/.test(route)) {
     target.insertAdjacentHTML("beforebegin", `<a class="reader-back" href="#skripta/${route}/return">← ${tr("Zpět do skript","Back to study guide")} · ${route}</a>`);
   }
-  if (!["start","skripta","zkouska","test","zdroje","hra"].includes(key)) {
+  if (!["start","skripta","zkouska","test","zdroje","hra","simulator"].includes(key)) {
     const n = Number(route);
     const back = origin !== "skripta" && n >= 1 && n <= 14 && Number.isInteger(n) ?
       `<a href="#zkouska/return">← ${tr("Zpět na otázku","Back to question")} ${n}</a>` : "";
@@ -119,7 +136,7 @@ function render(reset = false) {
     $("restart").onclick = () => render(true);
   }
   const cleanup = setup(target,route,origin);
-  if (route && key !== "skripta" && key !== "zkouska" && !reset) Promise.resolve(cleanup).then(()=>{
+  if (route && key !== "simulator" && key !== "skripta" && key !== "zkouska" && !reset) Promise.resolve(cleanup).then(()=>{
     if (!target.isConnected) return;
     const set = (id,value) => {
       const field = $(id);

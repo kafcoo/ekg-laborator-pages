@@ -1,0 +1,128 @@
+"""Generate the narrow LV endocardial graph from KCL Torso 3.
+
+Requires NumPy and SciPy. Preprocessed arrays may be supplied as a directory or
+the original Zenodo ZIP may be passed instead. By default uses work/*.npy.
+Shuang Qian and Martin Bishop, https://doi.org/10.5281/zenodo.7253863, CC BY 4.0.
+"""
+import argparse
+from hashlib import md5
+import json
+from pathlib import Path
+from zipfile import ZipFile
+
+import numpy as np
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+
+
+def load(source):
+    if source.is_dir():
+        return np.load(source / "pts.npy"), np.load(source / "elem.npy")
+    with source.open("rb") as file:
+        if md5(file.read()).hexdigest() != "78c506518cfee3bd5e7d210ad9918ed3":
+            raise ValueError("Unexpected KCL Torso 3 ZIP checksum")
+    with ZipFile(source) as archive:
+        def array(ext, width, dtype):
+            with archive.open(f"KCL_torso3/KCL_torso3.{ext}") as file:
+                file.readline()
+                data = file.read()
+                if ext == "elem":
+                    data = data.replace(b"Tt ", b"")
+                return np.fromstring(data, sep=" ", dtype=dtype).reshape(-1, width)
+        return array("pts", 3, "f4"), array("elem", 5, "i4")
+
+
+def faces(tetrahedra):
+    tris = tetrahedra[:, [[0, 1, 2], [0, 1, 3], [0, 2, 3], [1, 2, 3]]].reshape(-1, 3)
+    return np.unique(np.sort(tris, axis=1), axis=0)
+
+
+def face_keys(tris, base):
+    a, b, c = tris.astype("i8").T
+    return (a * base + b) * base + c
+
+
+def undirected(edges, n):
+    a, b = edges.T
+    return coo_matrix((np.ones(len(a)), (a, b)), shape=(n, n)).tocsr()
+
+
+def strip(points, elements, half_width):
+    blood = elements[elements[:, 4] == 25, :4]
+    muscle = elements[elements[:, 4] == 35, :4]
+    blood_points = points[np.unique(blood)]
+    centre = blood_points.mean(axis=0)
+    valve = points[np.unique(elements[elements[:, 4] == 16, :4])].mean(axis=0)
+    axis = np.linalg.eigh(np.cov(blood_points.T))[1][:, -1]
+    if np.dot(axis, centre - valve) < 0:
+        axis = -axis
+    basis = np.cross([0, 1, 0], axis)
+    basis /= np.linalg.norm(basis)
+    orthogonal = np.cross(axis, basis)
+    axial = (points - centre) @ axis
+    # Retain exact shared faces before extracting their original mesh edges.
+    muscle_faces = faces(muscle[(np.abs(axial[muscle]) < half_width).sum(1) >= 2])
+    blood_faces = faces(blood[(np.abs(axial[blood]) < half_width).sum(1) >= 2])
+    shared = muscle_faces[np.isin(face_keys(muscle_faces, len(points)),
+                                 face_keys(blood_faces, len(points)))]
+    edges = shared[:, [[0, 1], [1, 2], [0, 2]]].reshape(-1, 2)
+    edges = np.unique(edges[(np.abs(axial[edges]) < half_width).all(axis=1)], axis=0)
+    ids, local = np.unique(edges, return_inverse=True)
+    local = local.reshape(-1, 2)
+    _, labels = connected_components(undirected(local, len(ids)), directed=False)
+    largest = np.bincount(labels).argmax()
+    edges = edges[labels[local[:, 0]] == largest]
+    ids, local = np.unique(edges, return_inverse=True)
+    vertices = points[ids]
+    angles = np.arctan2((vertices - centre) @ orthogonal, (vertices - centre) @ basis)
+    return ids, vertices, local.reshape(-1, 2), angles, centre, axis, axial[ids]
+
+
+def make_graph(points, elements, half_width):
+    points = points[:, [0, 2, 1]] * [.001, .001, -.001] - [25, 1305, 214]
+    ids, vertices, edges, angles, centre, axis, axial = strip(points, elements, half_width)
+    stimulus = np.argmin(np.hypot(4 * angles, axial))
+    angles = (angles - angles[stimulus]) % (2 * np.pi)
+    cut_angle = 1.15 * np.pi
+    sides = (angles - cut_angle + np.pi) % (2 * np.pi) - np.pi
+    a, b = edges.T
+    gate_edges = edges[(sides[a] * sides[b] <= 0) & (np.abs(sides[a] - sides[b]) < np.pi)]
+    gate_edge = gate_edges[np.argmin(np.abs(axial[gate_edges]).sum(axis=1))]
+    markers = [int(stimulus)]
+    for target in np.pi / 2 * np.arange(1, 4):
+        markers.append(int(np.argmin(np.hypot(4 * (angles - target), axial))))
+    return {
+        "points": vertices.round(4).tolist(),
+        "edges": edges.tolist(),
+        "sourceIds": ids.tolist(),
+        "angles": angles.round(7).tolist(),
+        "stimulus": int(stimulus),
+        "gateEdges": gate_edges.tolist(),
+        "gateEdge": gate_edge.tolist(),
+        "markers": markers,
+        "centre": centre.round(4).tolist(),
+        "longAxis": axis.round(6).tolist(),
+        "halfWidthMm": half_width,
+    }
+
+
+def main():
+    app = Path(__file__).resolve().parents[1]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", nargs="?", type=Path, default=app.parent)
+    parser.add_argument("--out", type=Path, default=app / "src/sim/ctGraph.js")
+    parser.add_argument("--half-width", type=float, default=2.2)
+    args = parser.parse_args()
+    graph = make_graph(*load(args.source), args.half_width)
+    header = (
+        "// Generated by scripts/ct-network.py from KCL Torso 3 (CC BY 4.0).\n"
+        "// Shuang Qian and Martin Bishop, https://doi.org/10.5281/zenodo.7253863\n"
+    )
+    data = json.dumps(graph, separators=(",", ":"), allow_nan=False)
+    args.out.write_text(f"{header}export const ctMeshStrip = {data};\n")
+    print(f'{len(graph["points"])} uzlů, {len(graph["edges"])} hran, '
+          f'{len(graph["gateEdges"])} hran v řezu.')
+
+
+if __name__ == "__main__":
+    main()

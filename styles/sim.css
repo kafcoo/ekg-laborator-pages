@@ -1,0 +1,953 @@
+#sim {
+  font-size: 14px;
+  --sz: 390px;
+  --sw: 276px;
+  --sg: 249px;
+  container-type: inline-size;
+}
+#sim [hidden] {
+  display: none !important;
+}
+#sim button,
+#sim select,
+#sim input {
+  font-size: 13px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 7px 10px;
+}
+#sim input[type="range"] {
+  padding: 0;
+  width: 100%;
+  accent-color: var(--accent);
+}
+#sim input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+#sim h1 {
+  font-size: clamp(22px, 3vw, 34px);
+  line-height: 1.2;
+  margin: 4px 0;
+}
+.sHead,
+.sStrip,
+.sRail,
+.sTabs,
+.sCam {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.sHead,
+.sStrip {
+  justify-content: space-between;
+}
+.sHead {
+  margin: 18px 0 12px;
+}
+.sHead > div:last-of-type {
+  text-align: right;
+  font-size: 12px;
+  color: var(--muted);
+}
+.sHead small {
+  font-weight: 750;
+  color: var(--accent);
+  letter-spacing: 0.13em;
+}
+.sBadge {
+  display: inline-block;
+  background: var(--accent-surface);
+  color: var(--accent);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-weight: 650;
+}
+.sTabs {
+  margin-bottom: 14px;
+}
+.sBoard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--sw);
+  gap: 14px;
+  align-items: start;
+}
+#sim .sMain,
+.sSide {
+  min-width: 0;
+  padding: 0;
+}
+#sim .sMain {
+  border-radius: 16px;
+  overflow: hidden;
+  background: #101a27;
+  border: 1px solid var(--line);
+  color: #eaf3ff;
+}
+.sRail,
+.sMain > .sStrip {
+  padding: 10px 12px;
+  font-variant-numeric: tabular-nums;
+  background: #192739;
+  font-size: 12px;
+}
+.sRail input {
+  flex: 1;
+  min-width: 84px !important;
+}
+#s-play {
+  background: #75e1cb;
+  color: #102637;
+  width: 42px;
+}
+#s-clock {
+  font:
+    600 13px ui-monospace,
+    monospace;
+  min-width: 74px;
+}
+#s-world {
+  position: relative;
+  display: flex;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    #294358,
+    #142334 58%,
+    #0f1a28
+  );
+}
+.sViewport {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  border-bottom: 1px solid #354455;
+}
+.sViewport b {
+  position: absolute;
+  left: 14px;
+  top: 15px;
+  color: #75e1cb;
+  font-size: 12px;
+  pointer-events: none;
+}
+#s-viewB {
+  border-left: 1px solid #45586b;
+}
+#s-viewB b {
+  color: #ffa05e;
+}
+#sim canvas {
+  display: block;
+  width: 100%;
+  height: var(--sz);
+  touch-action: none;
+  cursor: grab;
+  border: 0;
+  background: transparent;
+}
+#sim #s-plot {
+  height: var(--sg);
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+#sim[data-tab="ecg"] #s-plot {
+  height: 580px;
+}
+#sim[data-tab="ecg"].extended #s-plot {
+  height: 780px;
+}
+#sim:is([data-tab="hemo"], [data-tab="vector"]) #s-plot {
+  height: 455px;
+}
+.sCam {
+  position: absolute;
+  right: 9px;
+  bottom: 9px;
+  gap: 3px;
+}
+#sim .sCam button {
+  background: #162634cc;
+  color: #dcecff;
+  border: 1px solid #41566b;
+  padding: 5px;
+  width: 32px;
+}
+#s-key {
+  position: absolute;
+  bottom: 14px;
+  left: 12px;
+  font-size: 11px;
+  pointer-events: none;
+}
+.sBlock,
+#sim details,
+#s-files {
+  background: var(--card);
+  border-radius: 13px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+#sim summary {
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 14px;
+}
+#sim details[open] summary {
+  margin-bottom: 12px;
+}
+#sim label {
+  display: block;
+  font-size: 13px;
+  color: var(--ink);
+  margin: 8px 0;
+}
+#sim .sSide select {
+  width: 100%;
+  margin: 4px 0 7px;
+}
+.sChecks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+#sim .sChecks label {
+  margin: 0;
+  font-size: 12px;
+}
+#sim p,
+#sim .sSlide small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+#sim .sSlide small {
+  font-size: 11px;
+}
+#sim .sSlide output {
+  float: right;
+  color: var(--accent);
+  font-weight: bold;
+}
+#sim .sSlide input {
+  display: block;
+}
+#s-warn:not(:empty),
+#s-caution:not(:empty) {
+  border-left: 3px solid var(--accent);
+  padding: 8px 12px;
+  margin: 6px 0 12px;
+}
+#s-files {
+  margin: 12px;
+}
+#s-files button {
+  margin: 3px 0;
+}
+#sim .sInfo {
+  margin: 15px 0;
+}
+#sim .sSide {
+  max-height: calc(var(--sz) + var(--sg) + 145px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+@container (max-width:820px) {
+  .sBoard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #sim .sSide {
+    max-height: none;
+  }
+  .sChecks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container (max-width:560px) {
+  #sim .sViewport canvas {
+    height: 300px;
+  }
+  #s-world {
+    flex-direction: column;
+  }
+  .sCam {
+    top: 8px;
+    bottom: auto;
+  }
+  #s-key {
+    font-size: 10px;
+  }
+  .sChecks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #s-time {
+    order: 6;
+    flex-basis: 100%;
+  }
+  #sim .sRail > * {
+    padding: 6px;
+  }
+  #sim[data-tab="ecg"].extended #s-plot {
+    height: 1070px;
+  }
+  #sim[data-tab="ecg"] #s-plot {
+    height: 800px;
+  }
+}
+@media print {
+  body:has(#sim)
+    :is(
+      .sidebar,
+      .topline,
+      footer,
+      .sTabs,
+      .sSide,
+      .sCam,
+      #s-files,
+      .sRail button,
+      .sRail input
+    ) {
+    display: none !important;
+  }
+  body:has(#sim) .layout,
+  .sBoard {
+    display: block;
+  }
+  #sim {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  #sim canvas {
+    max-height: 42vh;
+  }
+}
+#sim.awaiting .sMain canvas {
+  opacity: 0.62;
+}
+#sim .sBlock p {
+  margin: 8px 0;
+}
+#sim #s-status {
+  margin-top: 4px;
+}
+#s-metrics {
+  padding: 10px 12px;
+  white-space: pre-line;
+  font-size: 12px;
+  color: #81eddb;
+}
+#sim #s-jump {
+  width: 100%;
+  margin-bottom: 4px;
+}
+#sim .sHint {
+  display: none;
+}
+#sim.expert .sHint {
+  display: block;
+  color: var(--muted);
+  margin: 4px 0;
+}
+.sActions {
+  border-top: 1px solid #354455;
+}
+@media print {
+  #sim .sActions button {
+    display: none;
+  }
+  #sim .sInfo {
+    display: block;
+  }
+  #sim .sInfo:after {
+    content: "KCL Torso 3 · Qian & Bishop · adapted under CC BY 4.0 · doi.org/10.5281/zenodo.7253863";
+  }
+}
+#sim #s-proof {
+  padding: 7px 10px;
+  border-left: 2px solid #2bb6aa;
+  background: var(--plot);
+  font-size: 12px;
+}
+#s-modes,
+#s-sliceBar,
+#s-flowRead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+  color: #d4e4f2;
+  background: #101c2a;
+  border-top: 1px solid #273749;
+}
+#sim #s-modes button,
+#sim #s-sliceBar :is(button, select) {
+  background-color: #172a3d;
+  border: 1px solid #35485c;
+  color: #c5d6e8;
+  font-size: 12px;
+  padding: 5px 11px;
+  min-height: 32px;
+  border-radius: 9px;
+}
+#sim #s-modes button[aria-pressed="true"] {
+  color: #86f0d7;
+  background: #153e41;
+  border-color: #337a77;
+}
+#sim #s-modes button:hover,
+#sim #s-sliceBar button:hover {
+  border-color: #8edfcf;
+}
+#sim #s-heartZoom {
+  margin-left: auto;
+}
+#sim #s-sliceBar input {
+  flex: 1;
+  min-width: 80px;
+  accent-color: #7aead4;
+}
+#sim #s-offset {
+  min-width: 53px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+#sim #s-flowRead {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  font-size: 12px;
+}
+#s-flowRead > div {
+  border-left: 2px solid #3c5166;
+  padding-left: 9px;
+  color: #97aec8;
+  display: grid;
+  gap: 2px;
+}
+#sim #s-flowRead > div {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 6px;
+  overflow-wrap: anywhere;
+}
+#sim #s-flowRead button {
+  grid-row: 1 / 3;
+  align-self: center;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 1px;
+  min-height: 0;
+  min-width: 0;
+  width: 34px;
+  height: 34px;
+}
+#sim #s-flowRead button:is(:hover, :focus-visible) {
+  outline: 1px solid currentColor;
+  outline-offset: 1px;
+}
+#sim #s-flowRead svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#s-flowRead b {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 600;
+}
+#s-flowRead > div.open {
+  color: #ffd4c5;
+  border-color: #ff8676;
+}
+#sim .sVessel {
+  border-top: 1px solid var(--line);
+  margin-top: 8px;
+  padding: 8px 0;
+}
+#sim.zoomed .sViewport canvas {
+  height: min(68vh, 750px);
+}
+#sim.zoomed .sBoard {
+  grid-template-columns: minmax(0, 1fr);
+}
+#sim.zoomed .sSide {
+  max-height: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+@container (max-width:550px) {
+  #sim #s-modes button,
+  #sim #s-sliceBar :is(button, select) {
+    padding-inline: 7px;
+  }
+  #sim #s-heartZoom {
+    display: none;
+  }
+  #sim #s-flowRead {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+#sim .sCallouts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+#sim .sCallouts text {
+  paint-order: stroke;
+  stroke-width: 3px;
+  stroke: #122130;
+  stroke-linejoin: round;
+}
+#sim #s-actionsFlow {
+  padding: 7px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+}
+#sim #s-actionsFlow button {
+  border: 1px solid #94484f;
+  color: #ffd2c9;
+  background: #442535;
+  padding: 4px 11px;
+  font-size: 12px;
+  min-height: 32px;
+}
+#sim #s-actionsFlow button[aria-pressed="true"] {
+  background: #793447;
+}
+#sim #s-actionsFlow button:hover {
+  border-color: #ffae98;
+}
+@container (max-width:480px) {
+  #sim #s-modes button {
+    padding-inline: 6px;
+    font-size: 11px;
+  }
+  #sim #s-modes {
+    padding-inline: 7px;
+    gap: 4px;
+  }
+}
+#sim #s-sliceBar button[aria-pressed="true"] {
+  color: #ffe2db;
+  background: #763144;
+  border-color: #ff9c86;
+}
+@container (max-width:560px) {
+  #s-world .sCam {
+    position: static;
+    order: -1;
+    justify-content: center;
+    padding: 5px 0;
+    background: #101a27;
+  }
+  #sim .sCam button {
+    min-height: 32px;
+    min-width: 40px;
+    padding: 2px;
+  }
+  #sim #s-nameToggle {
+    margin-left: auto;
+  }
+  #sim #s-depth {
+    min-width: 105px;
+    flex: 1;
+  }
+  #sim #s-sliceBar {
+    justify-content: center;
+  }
+}
+#sim #s-paperBar {
+  display: flex;
+  align-items: center;
+  gap: 6px 16px;
+  flex-wrap: wrap;
+  padding: 6px 12px;
+  border-bottom: 1px solid #34485c;
+  background: #142437;
+}
+#sim #s-paperBar label,
+#sim #s-paperBar small {
+  margin: 0;
+  color: #ccdae6;
+  font-size: 12px;
+}
+#sim #s-paperBar small {
+  margin-left: auto;
+}
+#sim #s-paperBar select {
+  padding: 4px 28px 4px 8px;
+  min-height: 31px;
+  border: 1px solid #3c526a;
+  background-color: #192d44;
+  color: #d4ede9;
+}
+#sim[data-tab="ecg"] #s-plot {
+  height: 668px;
+}
+#sim[data-tab="ecg"].extended #s-plot {
+  height: 960px;
+}
+@container (max-width:680px) {
+  #sim[data-tab="ecg"] #s-plot {
+    height: 1008px;
+  }
+  #sim[data-tab="ecg"].extended #s-plot {
+    height: 1584px;
+  }
+  #sim #s-paperBar small {
+    margin: 0;
+  }
+}
+#sim #s-inspector {
+  background: #122130;
+  border: 0;
+  border-bottom: 1px solid #394d60;
+  color: #e4edf7;
+  margin: 0;
+  padding: 9px 13px;
+  border-radius: 0;
+  font-variant-numeric: tabular-nums;
+}
+#sim #s-inspector summary {
+  color: #92e7d8;
+  font-size: 13px;
+}
+#sim .sProbe {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#sim .sProbe label,
+#sim #s-parts p,
+#sim #s-inspector small {
+  color: #c4d2e0;
+}
+#s-parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 268px), 1fr));
+  gap: 10px;
+  margin-bottom: 9px;
+}
+#s-parts section {
+  background: #182c3f;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+#s-parts section > b {
+  color: #a7f5e1;
+}
+#s-parts section + section > b {
+  color: #ffb291;
+}
+.sContribution {
+  display: grid;
+  grid-template-columns: 104px 1fr 58px;
+  gap: 6px;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 12px;
+}
+.sContribution output {
+  text-align: right;
+}
+.sBar {
+  height: 9px;
+  border-radius: 2px;
+  background: #0f1f30;
+  position: relative;
+}
+.sBar::after,
+.sBar i {
+  height: 100%;
+  position: absolute;
+}
+.sBar::after {
+  content: "";
+  left: 50%;
+  border-left: 1px solid #9faabe;
+}
+#sim #s-reference {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: #122130;
+  color: #e3edf8;
+  border-bottom: 1px solid #394d60;
+  padding: 9px 13px;
+  font-variant-numeric: tabular-nums;
+}
+#sim #s-reference summary {
+  font-size: 13px;
+  color: #ffbe8e;
+}
+#s-reference svg {
+  display: block;
+  width: 100%;
+  background: #101b29;
+  border-radius: 10px;
+  cursor: crosshair;
+}
+#s-reference svg text {
+  stroke: none;
+}
+#s-reference polyline {
+  fill: none;
+  stroke-width: 2.2;
+}
+#sim #s-reference p,
+#s-reference .refKey {
+  color: #c6d3e2;
+  font-size: 13px;
+}
+#s-reference :is(.refSwitch, .refJump, .refKey) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+#s-reference .refJump input {
+  flex: 1;
+}
+#s-reference .refKey b:first-child {
+  color: #73e8ce;
+}
+#s-reference .refKey b:nth-child(2) {
+  color: #ffb881;
+}
+#s-reference table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+  color: inherit;
+}
+#s-reference :is(td, th) {
+  border: 0;
+  border-bottom: 1px solid #35485c;
+  padding: 5px;
+  text-align: right;
+  background: none;
+}
+#s-reference th {
+  text-align: left;
+}
+#s-reference output {
+  display: block;
+  margin: 10px 0;
+  color: #ffdf98;
+  font-size: 13px;
+}
+#s-reference .refValues td:nth-child(2) {
+  color: #73e8ce;
+}
+#s-reference .refValues td:nth-child(3) {
+  color: #ffb881;
+}
+
+#sim #s-cohort {
+  margin:0; padding: 9px 13px; background:#122130; color:#e3edf8;
+  border:0; border-bottom:1px solid #394d60; border-radius:0;
+  font-variant-numeric:tabular-nums; font-size:14px;
+}
+#sim #s-cohort summary { color:#91e2d5; font-size:13px }
+#s-cohort :is(.coScores,.coTools,.coLegend) {display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+#s-cohort .coScores div {flex:1 1 124px; padding:11px; background:#1b3042; border-radius:9px;display:grid;gap:4px}
+#s-cohort strong {font-size:20px;color:#8ce7d7}
+#s-cohort .coLegend b:first-child {color:#6de2cf}
+#s-cohort .coLegend b:nth-child(2) {color:#ffa66b}
+#s-cohort .coLegend span {margin-left:auto}
+#sim #s-cohort :is(p,small,label,output) {color:#cbdae7;line-height:1.55}
+#s-cohort svg {display:block;width:100%;border-radius:8px;background:#0d1925;cursor:crosshair}
+#s-cohort svg text {stroke:none}
+#s-cohort polyline {fill:none;stroke-width:2.2}
+#s-cohort input[type="range"] {flex:1;min-width:110px}
+#sim #s-cohort button[aria-pressed=true] {background:#84e3d3;color:#0c2431}
+#sim #s-cohort a {color:#92d8ff}
+#sim #s-cohort select {padding-right: 28px}
+#sim #s-cohort .coErrors {padding:8px 0;margin:6px 0;border:0;background:transparent}
+#s-cohort .coErrors > div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr));gap:7px;margin:9px 0}
+#sim #s-cohort .coErrors button {position:relative;display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:8px 9px 11px;overflow:hidden}
+#s-cohort .coErrors button::after {position:absolute;content:"";bottom:0;left:0;height:4px;width:var(--rel);background:#eca76f}
+#s-cohort .coErrors button[aria-pressed=true]::after {background:#0b6d6c}
+@media (max-width:620px) {
+  #s-cohort svg {height:auto}
+  #s-cohort svg text {font-size:23px}
+  #s-cohort polyline {stroke-width:3}
+  #s-cohort .coTools label {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+}
+
+#sim .dvLab {
+  --dvTeal:#75e2cd;--dvText:#d8e6f4;--dvMuted:#a9c1d5;--dvBase:#0d1926;--dvLine:#33475a;
+  background:var(--dvBase);color:var(--dvText);border:1px solid var(--dvLine);border-radius:16px;
+  padding:clamp(12px,2.4vw,27px);font-size:14px;font-variant-numeric:tabular-nums;line-height:1.55
+}
+#sim .dvLab :is(header,.labSwitch,.loopKey,.loopTransport,.loopEvents,.loopAxis,.ptbTools) {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#sim .dvLab :is(header,.loopAxis) {justify-content:space-between}
+#sim .dvLab header small {color:var(--dvTeal);letter-spacing:.115em;font-weight:700}
+#sim .dvLab h2 {font-size:clamp(20px,2.4vw,28px);margin:2px 0;color:#f0f7ff;line-height:1.3}
+#sim .dvLab .labSwitch {margin:17px 0}
+#sim .dvLab :is(label,p) {color:var(--dvText)}
+#sim .dvLab :is(small,.loopAxis) {color:var(--dvMuted);font-size:12px}
+#sim .dvLab a {color:var(--dvTeal)}
+#sim .dvLab :is(button,select) {border:1px solid #41566b;background-color:#192b3e;color:var(--dvText);font-weight:550;min-height:36px;border-radius:8px}
+#sim .dvLab select {padding-right:29px}
+#sim .dvLab button:is(:hover,:focus-visible) {border-color:var(--dvTeal)}
+#sim .dvLab button[aria-pressed=true] {color:#062821;background:var(--dvTeal);border-color:var(--dvTeal)}
+#sim .dvLab input[type=range] {accent-color:var(--dvTeal)}
+.loopLayout {display:grid;grid-template-columns: minmax(0,1.08fr) minmax(0,1fr);gap:clamp(12px,2vw,24px)}
+.loopMap,.loopControls,.loopTrace,.ptbPlot,.ptbSide {padding:clamp(12px,1.6vw,22px);background:#122335;border:1px solid var(--dvLine);border-radius:13px;min-width:0}
+.loopMap {display:flex;flex-direction:column;justify-content:center;align-items:center}
+.loopMap svg {display:block;width:min(100%,440px);height:auto}
+.loopMap svg text {text-anchor:middle;fill:#d7e5f6;font-size:13px;font-weight:550}
+.loopMap svg .loopCount {font-size:44px;fill:var(--dvTeal);font-weight:750}
+.loopMap svg .loopClock {font-size:18px}
+.loopMap [data-cell], .loopTrace canvas {cursor:crosshair}
+.loopMap [data-cell]:hover {stroke:white}
+#sim .loopKey {font-size:12px;justify-content:center;gap:8px 13px}
+.loopKey i {display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:3px}
+#sim .loopTransport {width:100%;margin-top:16px}
+#sim .loopTransport input {flex:1;min-width:64px}
+.loopTransport output {min-width:82px;text-align:right}
+#sim .loopControls label {display:grid;grid-template-columns:1fr auto;gap:4px;margin:12px 0}
+.loopControls output {color:var(--dvTeal);font-weight:700}
+.loopControls input {grid-column:1/-1}
+#sim .loopExplain {margin:0 0 14px;padding-left:13px;border-left:3px solid var(--dvTeal)}
+.loopNumbers {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,104px),1fr));gap:7px;margin:14px 0}
+.loopNumbers div {background:#1b3347;border-radius:9px;padding:8px 10px}
+.loopNumbers b {display:block;font-size:17px;color:#edfaf9}
+#sim .loopEvents {margin-top:16px;gap:6px}
+#sim .loopEvents button {font-size:12px;padding:5px 8px;min-height:30px}
+#sim .loopEvents button[aria-current=true] {color:#ffda8c;border-color:#ffda8c}
+.loopTrace {margin:16px 0}
+.loopTrace header span {color:var(--dvMuted);font-size:12px}
+.loopTrace > div:first-of-type {position:relative;margin:8px 0 0;overflow:hidden;border-radius:6px}
+.loopTrace canvas {display:block;width:100%;height:150px}
+.loopTrace i {position:absolute;width:2px;top:0;bottom:0;background:white;pointer-events:none}
+#sim .loopTrace label {display:inline-block;margin-right:14px}
+#sim .loopTrace p {color:var(--dvMuted);margin:4px 0 0;font-size:13px}
+#sim #s-evidence {overflow-wrap:anywhere;line-height:1.5;font-size:13px}
+@container(max-width:800px){.loopLayout{grid-template-columns:1fr}.loopMap svg{max-width:365px}}
+.ptbLayout {display:grid;grid-template-columns:minmax(0,1.8fr) minmax(270px,1fr);gap:14px;margin:12px 0}
+.ptbPlot svg {display:block;width:100%;margin-top:12px;background:#0d1926;border-radius:10px;cursor:crosshair}
+.ptbPlot svg text {stroke:none}
+.ptbPlot svg polyline {fill:none;stroke-width:2.7}
+.ptbPlot output {display:block;text-align:center;padding:5px 0}
+.ptbKey b:first-child {color:var(--dvTeal)}
+.ptbKey b:last-child {color:#ffa66b}
+#sim .ptbTools {justify-content:space-between}
+#sim .ptbSide>div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:18px 0}
+#sim .ptbSide button {position:relative;display:flex;align-items:center;justify-content:space-between;overflow:hidden;padding:13px 10px 16px}
+#sim .ptbSide button:after {content:"";position:absolute;bottom:0;left:0;height:5px;background:#ffa66b;width:var(--err)}
+#sim .ptbSide button[aria-pressed=true]:after {background:#0b6d6c}
+#sim .dvLab details {color:var(--dvText);background:#122335;border-color:var(--dvLine)}
+#sim .dvLab details summary {color:var(--dvTeal)}
+@container(max-width:800px){.ptbLayout{grid-template-columns:1fr}#sim .ptbSide>div{grid-template-columns:repeat(auto-fit,minmax(min(103px,100%),1fr))}}
+@container(max-width:540px){.ptbPlot svg text{font-size:23px}.ptbPlot svg polyline{stroke-width:4}}
+#sim .loopTrace canvas {height:155px;cursor:crosshair;touch-action:pan-y}
+#sim .loopSweep {border:1px solid var(--dvLine);padding:14px;border-radius:12px;margin:12px 0}
+#sim .loopSweep [role=status] {font-size:12px;color:var(--dvMuted)}
+#sim .sweepGroups {display:flex;flex-wrap:wrap;gap:8px}
+#sim .sweepGroups button {flex:1 1 152px;text-align:left;border-left:4px solid #c1ccda;margin-top:8px}
+#sim .sweepGroups button b {display:block}
+#sim .sweepGroups [data-outcome="0"] {border-left-color:#bf5984}
+#sim .sweepGroups [data-outcome="2"] {border-left-color:#ffd377}
+#sim .sweepGroups [data-outcome="3"] {border-left-color:var(--dvTeal)}
+.ctRows {display:grid;grid-template-columns: minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+.ctView,.ctLeads {position:relative;background:#122335;padding:14px;border:1px solid var(--dvLine);border-radius:14px;min-width:0}
+.ctView {background:radial-gradient(ellipse at 50% 40%,#223951,#0d1926 73%)}
+.ctCamera {position:absolute;inset:10px 10px auto;display:flex;justify-content:space-between}
+#sim .ctView canvas {height:clamp(290px,32vw,420px);cursor:grab}
+#sim .ctView :is(.loopKey,.loopTransport){justify-content:center}
+.ctView .loopTransport{margin-bottom:10px}
+#sim .ctView p {font-size:13px;margin:6px 0}
+.ctLeads {margin:14px 0}
+.ctMini {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:10px 0}
+#sim .ctMini button {text-align:left;color:#cce9ec}
+.ctMini svg {display:block;width:100%;height:34px}
+.ctMini svg path {stroke:currentColor;fill:none;stroke-width:1.4}
+.ctFull {background:#0b1825;border-radius:10px;width:100%;cursor:crosshair;display:block;margin:10px 0}
+#sim .ctLeads p {font-size:13px;color:var(--dvMuted);margin:7px 0}
+#sim .ctLeads output {color:var(--dvTeal)}
+@container(max-width:800px){.ctRows{grid-template-columns:1fr}.ctMini{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container(max-width:520px){.ctMini{grid-template-columns:repeat(3,minmax(0,1fr))}.ctFull text{font-size:27px}.ctFull{min-height:96px}}
+
+#sim .ptbCompare {display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#sim .ptbCompare span {border:1px solid var(--dvLine);padding:5px 8px;border-radius:7px;font-size:12px}
+#sim .ptbCompare .picked {border-color:var(--dvTeal);color:var(--dvTeal)}
+#sim .ptbCaution {color:#ffd090;font-size:13px}
+#sim .volGrid {display:grid;grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);gap:12px}
+#sim .volStage {position:relative}
+#sim #s-volHeart {touch-action:none;width:100%;height:clamp(280px,29vw,390px)}
+#sim #s-volGraph {width:100%;height:440px;margin-top:8px;cursor:crosshair}
+#sim #s-volRead {font-variant-numeric:tabular-nums;color:var(--dvTeal)}
+#sim #s-volEvents {margin-top:10px}
+#sim #s-volume [hidden] {display:none!important}
+@media(max-width:850px){#sim .volGrid{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:850px){#sim #s-volCycle .cy-panels {grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Time plots allow vertical scrolling. Only 3D views capture rotation drags. */
+#sim #s-volGraph {touch-action:pan-y}
+#sim .sSide input[type="checkbox"] {padding:0}
+#sim #s-files select {max-width:100%;padding-right:30px}
+#sim #s-files input[type="file"] {display:block;width:100%;padding-inline:0}
+#sim #s-files input[type="file"]::file-selector-button {max-width:100%}
+#sim .sSide select,
+#sim .sRail select,
+#sim #s-sliceBar select {padding-inline-end:28px}
+#sim .sChecks label {overflow-wrap:anywhere}
+#sim .sRail button,#sim .sCam button {touch-action:manipulation}
+#sim .sSide input[type="range"] {display:block;margin-inline:0}
+
+/* Move the end labels inwards as the CT chart type grows on narrow screens. */
+@container (max-width: 520px) {
+  #sim .ctFull g text:first-of-type {
+    text-anchor: start;
+  }
+
+  #sim .ctFull g text:last-of-type {
+    text-anchor: end;
+  }
+}
+
+/* Phone controls need space to tap without changing the desktop toolbar. */
+@media (pointer: coarse), (max-width: 680px) {
+  #sim :is(.sRail, #s-modes, #s-sliceBar, #s-actionsFlow, #s-paperBar, .dvLab)
+    :is(button, select),
+  #sim #s-flowRead button,
+  #sim .sCam button {
+    min-height: 44px;
+  }
+
+  #sim :is(.sRail, .sCam, #s-modes, .dvLab) button {
+    min-width: 44px;
+  }
+
+  #sim #s-flowRead button {
+    width: 44px;
+    height: 44px;
+  }
+
+  #sim .sRail button,
+  #sim #s-modes button,
+  #sim #s-sliceBar button,
+  #sim #s-flowRead button,
+  #sim .dvLab button {
+    touch-action: manipulation;
+  }
+
+  #sim .cy-phases button > span {
+    overflow-wrap: anywhere;
+  }
+}
