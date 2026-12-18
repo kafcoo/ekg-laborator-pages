@@ -30,6 +30,8 @@ export default {
         answer: "Plicní žíly vedou okysličenou krev (červený proud), plicní kmen z pravé komory odkysličenou (modrý). Název cévy určuje směr toku vůči srdci, ne obsah kyslíku." },
       { do: "V modelu srdce otevři seznam <b>Část srdce</b> a vyber <b>Šlašinky</b>, potom <b>Papilární svaly</b> a nakonec <b>Levá komora</b>. Přečti si popis a latinský název.",
         answer: "Šlašinky (chordae tendineae) spojují cípy AV chlopní s papilárními svaly a při stahu komor je drží, aby se nevyvrátily do síně. Levá komora má silnější stěnu, protože vypuzuje krev do tělního oběhu proti vyššímu tlaku." },
+      { do: "V kartě <b>Poslech a věnčité tepny</b> klikni na <b>A</b> a pak na <b>M</b> a porovnej poslechové místo se šedým kolečkem chlopně. Pak přepni na <b>Povodí koronárií</b>, vyber <b>ACD</b> a přepni zásobení na <b>levotypové</b>.",
+        answer: "Aortální chlopeň leží skoro uprostřed za sternem, ale poslouchá se ve 2. mezižebří vpravo, protože zvuk se nese po proudu krve vzestupnou aortou. Mitrální se poslouchá na hrotu (5. mezižebří v medioklavikulární čáře). ACD při pravotypovém zásobení vyživuje pravou komoru, spodní stěnu a zadní třetinu septa (svody II, III, aVF) a obvykle i AV uzel. Při levotypovém zásobení tuto oblast přebírá RC a ACD zbude hlavně pravá komora." },
     ],
     lab: {
       name: "Anatomie srdce: pitva modelu a 3D model",
@@ -81,6 +83,8 @@ export default {
         answer: "The pulmonary veins carry oxygenated blood (red stream), the pulmonary trunk from the right ventricle deoxygenated blood (blue). The name of a vessel gives the flow direction relative to the heart, not its oxygen content." },
       { do: "In the heart model open the <b>Heart structure</b> list and choose <b>Tendinous cords</b>, then <b>Papillary muscles</b> and finally <b>Left ventricle</b>. Read the description and the Latin name.",
         answer: "The tendinous cords (chordae tendineae) connect the AV valve leaflets to the papillary muscles and hold them during ventricular contraction so they do not prolapse into the atrium. The left ventricle has a thicker wall because it ejects blood into the systemic circulation against higher pressure." },
+      { do: "In the <b>Auscultation and coronary arteries</b> card click <b>A</b> and then <b>M</b> and compare the auscultation site with the grey circle of the valve. Then switch to <b>Coronary territories</b>, choose <b>RCA</b> and switch the dominance to <b>left-dominant</b>.",
+        answer: "The aortic valve lies almost in the middle behind the sternum, but it is auscultated in the 2nd intercostal space on the right because sound travels downstream along the ascending aorta. The mitral valve is auscultated at the apex (5th intercostal space on the midclavicular line). In right dominance the RCA supplies the right ventricle, the inferior wall and the posterior third of the septum (leads II, III, aVF) and usually the AV node. In left dominance the LCx takes over this area and the RCA is left mainly with the right ventricle." },
     ],
     lab: {
       name: "Heart anatomy: model dissection and 3D model",

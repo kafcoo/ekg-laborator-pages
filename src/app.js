@@ -16,6 +16,7 @@ import { filterLab, qrsLab, hrvLab, opticalLab } from "./labs/labs.js";
 import { unitTop, unitBottom } from "./study/unit-frame.js";
 import { startPage } from "./study/start.js";
 import { mountSampling } from "./labs/sampling.js";
+import { mountChestMap } from "./labs/chest-map.js";
 import { practiceTests } from "./study/practice.js";
 
 const $ = id => document.getElementById(id);
@@ -269,9 +270,10 @@ function conduction(target) {
 }
 
 function anatomyPage(target) {
-  target.innerHTML = `<div class="stack"><div id="blood-flow"></div>${anatomyExplorer()}
+  target.innerHTML = `<div class="stack"><div id="blood-flow"></div>${anatomyExplorer()}<div id="chest-map"></div>
     ${card(t("Anatomie a fyziologie"), noteCards(anatomy))}</div>`;
   mountAnatomyExplorer(target);
+  mountChestMap($("chest-map"));
   return mountFlow($("blood-flow"));
 }
 
