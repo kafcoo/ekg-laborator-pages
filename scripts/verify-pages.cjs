@@ -9,6 +9,8 @@ const dist = resolve(__dirname, "../dist");
 const source = resolve(__dirname, "..");
 const sourceDirs = new Set(["src", "styles", "assets", "data", "games"]);
 const pages = new URL("https://kafcoo.github.io/ekg-laborator-pages/");
+// Lab modules that carry the unit frame (src/study/units/index.js).
+const unitRoutes = ["anatomie", "vedeni", "optika", "svody", "snimani", "filtrace", "detekce", "hrv", "atlas"];
 const gamePath = "games/ekg-surfers.html";
 const threeRoot = resolve(dirname(require.resolve("three")), "..");
 const threeCDN = new URL("https://cdn.jsdelivr.net/npm/three@0.170.0/");
@@ -92,6 +94,16 @@ async function checkLessons(page, base, lang) {
     await page.locator(`#nav a[aria-current=page][href="#${route}"]`).waitFor();
     assert.equal(await page.locator("html").getAttribute("lang"), lang);
     assert.ok((await page.locator("#module").innerHTML()).trim(), `Empty lesson #${route}`);
+
+    if (unitRoutes.includes(route)) {
+      assert.equal(await page.locator(".unit-intro").count(), 1, `Missing unit intro #${route}`);
+      assert.equal(await page.locator(".unit-check fieldset").count(), 3, `Self-check needs 3 questions #${route}`);
+      const targets = await page.locator(".unit-next a").evaluateAll(anchors => anchors.map(anchor => anchor.hash.slice(1).split("/")[0]));
+      assert.ok(targets.length >= 1, `Missing next-step link #${route}`);
+      for (const target of targets) assert.ok(routes.includes(target), `Unit #${route} links to unknown #${target}`);
+      await page.locator(".unit-check fieldset").first().locator("input").first().check();
+      assert.ok(await page.locator(".unit-feedback").first().isVisible(), `No self-check feedback #${route}`);
+    }
 
     if (route === "zkouska") {
       const questions = await page.locator("[data-q]").count();
