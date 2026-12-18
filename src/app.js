@@ -3,6 +3,7 @@ import { t, language, setLanguage } from "./shared/i18n.js";
 import { canvas, colors, details, fmt, legend, plot, select, clearPlots, redrawPlots } from "./shared/plot.js";
 import { atlas, normalCycle, sample, sinus } from "./labs/rhythms.js";
 import { mountRhythmDetective } from "./labs/rhythm-detective.js";
+import { mountLadderDraw } from "./labs/ladder-draw.js";
 import { anatomy, leadNotes, acquisition, curriculum } from "./study/lessons.js";
 import { study, studyOrigin, tr } from "./study/study.js";
 import { anatomyExplorer, mountAnatomyExplorer } from "./labs/heart.js";
@@ -294,7 +295,7 @@ function rhythmAtlas(target) {
     <div class="controls">${option("ladder-back", t("Předchozí vrstva"))}${option("ladder-next", t("Další vrstva"))}</div>
     <p id="ladder-copy" aria-live="polite"></p>${canvas("ladder", t("Žebříček se síňovou, převodní a komorovou úrovní"), "short")}
     ${legend([[colors.accent,t("Pozorovaná P a QRS")], [colors.gold,t("Odvozený převod nebo místo bloku")], [colors.blue,t("Modelový impulz SA uzlu")]])}</section>
-    <div id="rhythm-detective"></div></div>`;
+    <div id="rhythm-detective"></div><div id="ladder-draw"></div></div>`;
   $("reveal").className = "primary";
   $("case").value = "mobitz1";
   $("compare-case").value = "mobitz2";
@@ -406,6 +407,7 @@ function rhythmAtlas(target) {
     $("case").onchange();
     $("case").scrollIntoView({ block: "center" });
   } });
+  mountLadderDraw($("ladder-draw"));
   drawPair();
 }
 

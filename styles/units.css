@@ -47,3 +47,34 @@
 .detective h3 { font-size: .95rem; margin: .4rem 0 .3rem; }
 .detective output { font-weight: 650; }
 .detective-questions { margin-top: .9rem; }
+
+/* B8 kreslení laddergramu (src/labs/ladder-draw.js). The SVG has a min-width and scrolls inside its box, so no ancestor may grow with it. */
+#ladder-draw, .ladder-draw { min-width: 0; max-width: 100%; }
+.ladder-draw-help { margin: .2rem 0 .8rem; padding-left: 1.2rem; font-size: .92rem; }
+.ladder-draw-help li { margin: .15rem 0; }
+.ladder-draw-top { margin-bottom: .6rem; }
+.ladder-draw-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--plot); -webkit-overflow-scrolling: touch; }
+.ladder-draw-svg { display: block; width: 100%; min-width: 640px; height: auto; cursor: crosshair; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.ladder-draw-svg text { font: 12px system-ui, sans-serif; fill: var(--muted); }
+.ladder-draw-svg .ld-row-name { font-weight: 700; fill: var(--ink); }
+.ld-grid { stroke: var(--plot-grid); stroke-width: 1; }
+.ld-grid-fine { stroke: var(--plot-grid-fine); stroke-width: 1; }
+.ld-ecg { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linejoin: round; }
+.ld-row { fill: transparent; stroke: var(--map-stroke); stroke-width: 1; }
+.ld-row-AV { fill: var(--chart-gold-band); }
+.ld-mark, .ld-link { stroke-width: 3; stroke-linecap: round; }
+.ld-origin { stroke: none; }
+.ld-own { stroke: var(--chart-blue); fill: var(--chart-blue); }
+.ld-ok { stroke: #3fb27f; fill: #3fb27f; }
+.ld-bad { stroke: var(--accent); fill: var(--accent); }
+.ld-model { stroke: var(--chart-gold); fill: var(--chart-gold); stroke-dasharray: 6 4; stroke-width: 2.5; }
+.ld-origin.ld-model { stroke: none; }
+.ld-selected { stroke: var(--accent); stroke-width: 6; }
+.ladder-draw-status { min-height: 1.4em; margin: .5rem 0 0; font-size: .9rem; }
+.ladder-draw .callout ul { margin: .3rem 0 .5rem; padding-left: 1.2rem; }
+.ladder-draw .callout p { margin: 0 0 .4rem; }
+.ladder-draw .ladder-draw-legend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: .35rem; vertical-align: middle; }
+.ld-key-own { background: var(--chart-blue); }
+.ld-key-ok { background: #3fb27f; }
+.ld-key-bad { background: var(--accent); }
+.ld-key-model { background: repeating-linear-gradient(90deg, var(--chart-gold) 0 5px, transparent 5px 8px); }
