@@ -20,6 +20,6 @@ Language object (plain text; `<b>`, `<i>`, `<sub>`, `<sup>` allowed, no other HT
 | `goals` | 3–5 learning goals, each starting with a verb ("Vysvětlíš…", "You can explain…"). |
 | `basics` | 3–5 sentences for a student with no biomedical background. |
 | `terms` | 6–10 pairs `[czech, english]` — always Czech first, in both language objects. |
-| `tasks` | 2–3 guided steps on the EXISTING controls of the module: `{ do: "Set … and watch …", answer: "…" }`. |
+| `tasks` | 2–4 guided steps on the EXISTING controls of the module: `{ do: "Set … and watch …", answer: "…" }`. A practice card added to the module (Phase B) gets one extra task. |
 | `lab` | `{ name, moodle, notebook, watch }`: Moodle lab title; what students do there; notebook file name or `null`; what to notice. |
 | `check` | Exactly 4 questions: `{ q, options: [3–4 strings], correct: index, why }`. Question i goes to practice test A, B, C, D (Procvičování), not into the unit page. |

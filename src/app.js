@@ -2,6 +2,7 @@ import { reader } from "./study/reader.js";
 import { t, language, setLanguage } from "./shared/i18n.js";
 import { canvas, colors, details, fmt, legend, plot, select, clearPlots, redrawPlots } from "./shared/plot.js";
 import { atlas, normalCycle, sample, sinus } from "./labs/rhythms.js";
+import { mountRhythmDetective } from "./labs/rhythm-detective.js";
 import { anatomy, leadNotes, acquisition, curriculum } from "./study/lessons.js";
 import { study, studyOrigin, tr } from "./study/study.js";
 import { anatomyExplorer, mountAnatomyExplorer } from "./labs/heart.js";
@@ -288,14 +289,16 @@ function rhythmAtlas(target) {
     <section class="card" id="ladder-panel" hidden><h2>Žebříčkový diagram</h2><p id="ladder-rhythm" class="muted"></p>
     <div class="controls">${option("ladder-back", t("Předchozí vrstva"))}${option("ladder-next", t("Další vrstva"))}</div>
     <p id="ladder-copy" aria-live="polite"></p>${canvas("ladder", t("Žebříček se síňovou, převodní a komorovou úrovní"), "short")}
-    ${legend([[colors.accent,t("Pozorovaná P a QRS")], [colors.gold,t("Odvozený převod nebo místo bloku")], [colors.blue,t("Modelový impulz SA uzlu")]])}</section></div>`;
+    ${legend([[colors.accent,t("Pozorovaná P a QRS")], [colors.gold,t("Odvozený převod nebo místo bloku")], [colors.blue,t("Modelový impulz SA uzlu")]])}</section>
+    <div id="rhythm-detective"></div></div>`;
   $("reveal").className = "primary";
   $("case").value = "mobitz1";
   $("compare-case").value = "mobitz2";
-  let scene = atlas.mobitz1, revealed = false, ladderOn = false, level = 0;
+  let scene = atlas.mobitz1, revealed = false, ladderOn = false, level = 0, detective;
   function drawPair() {
     clearPlots();
     renderAtlasPair(target, $("case").value, $("compare-case").value, revealed);
+    detective?.redraw();
     $("reveal").textContent = revealed ? t("Skrýt vysvětlení") : t("Zobrazit vysvětlení");
   }
   const blind = document.createElement("button");
@@ -392,6 +395,13 @@ function rhythmAtlas(target) {
   $("ladder-toggle").onclick = () => { ladderOn = !ladderOn; ladder(); };
   $("ladder-next").onclick = () => { level++; ladder(); };
   $("ladder-back").onclick = () => { level--; ladder(); };
+  detective = mountRhythmDetective($("rhythm-detective"), { open: key => {
+    if (guessing) blind.onclick();
+    $("case").value = key;
+    $("compare-case").value = "sinus";
+    $("case").onchange();
+    $("case").scrollIntoView({ block: "center" });
+  } });
   drawPair();
 }
 

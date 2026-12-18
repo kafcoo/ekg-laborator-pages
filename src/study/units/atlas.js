@@ -30,6 +30,8 @@ export default {
         answer: "Síňová: předčasná P se změněným tvarem, QRS zůstane úzký. Komorová: široký QRS bez příčinné P. Okolní sinusové QRS jsou od sebe 1,72 s, tedy 2 × RR (úplná kompenzační pauza, SA uzel se neresetoval). U síňové se SA uzel resetuje, takže pauza je neúplná." },
       { do: "Nastav <b>První rytmus</b> na AV blok II. stupně · Mobitz I, klikni na <b>Otevřít žebříček</b> a listuj tlačítky <b>Další vrstva</b> a <b>Předchozí vrstva</b>. Sleduj, kde čára vedení končí.",
         answer: "Žebříček má vrstvy síň, AV uzel a komora, čas jde vodorovně. Šikmá čára je vedení vzruchu, čára zakončená příčkou znamená blok. Zlatě je odvozený převod nebo místo bloku. U Mobitz I se vedení v AV uzlu postupně zpomaluje a jeden vzruch se na komory nedostane." },
+      { do: "Sjeď na kartu <b>Detektiv původu arytmie</b>. U neznámého proužku odpověz na tři otázky (vlastní P před každým QRS, šířka QRS, časování), klikni na <b>Vyhodnotit znaky</b> a teprve potom vyber rytmus. Odehraj aspoň pět proužků.",
+        answer: "Tři otázky tě vedou od fyziologie k názvu: chybí-li QRS vlastní P, vzruch vznikl pod síněmi; široký QRS znamená šíření svalovinou (komora, blok raménka, preexcitace); úplná pauza znamená, že se SA uzel nepřenastavil, neúplná, že ano, a pauza bez předčasného stahu je výpadek (SA nebo AV blok). Když znaky sedí, název rytmu už bývá jen poslední krok." },
     ],
     lab: {
       name: "Simulátor arytmií a ECG Arrhythmia Quiz",
@@ -81,6 +83,8 @@ export default {
         answer: "Atrial: an early P with a changed shape, the QRS stays narrow. Ventricular: a wide QRS with no causal P. The sinus QRS complexes around it are 1.72 s apart, i.e. 2 × RR (full compensatory pause, the SA node was not reset). With an atrial extrasystole the SA node is reset, so the pause is incomplete." },
       { do: "Set the <b>First rhythm</b> to Second-degree AV block · Mobitz I, press <b>Open ladder diagram</b> and step with <b>Next layer</b> and <b>Previous layer</b>. Watch where the conduction line ends.",
         answer: "The ladder has atrial, AV-node and ventricular layers, with time running horizontally. A sloping line is conduction of the impulse; a line ending in a bar means block. Gold marks derived conduction or the block site. In Mobitz I conduction in the AV node slows step by step and one impulse fails to reach the ventricles." },
+      { do: "Scroll to the <b>Arrhythmia origin detective</b> card. For the unknown strip answer the three questions (own P before every QRS, QRS width, timing), press <b>Check the signs</b> and only then pick the rhythm. Play at least five strips.",
+        answer: "The three questions lead you from physiology to the name: if a QRS has no P of its own, the impulse started below the atria; a wide QRS means spread through muscle (ventricle, bundle branch block, pre-excitation); a full pause means the SA node was not reset, an incomplete one that it was, and a pause without an early beat is a dropout (SA or AV block). Once the signs fit, naming the rhythm is usually just the last step." },
     ],
     lab: {
       name: "Arrhythmia simulator and ECG Arrhythmia Quiz",

@@ -19,7 +19,7 @@ for (const key of keys) {
     if (x.summary?.length > 130) fail(key, `${lang}.summary longer than 130 chars`);
     if (!Array.isArray(x.goals) || x.goals.length < 3 || x.goals.length > 5) fail(key, `${lang}.goals must have 3–5 items`);
     if (!Array.isArray(x.terms) || x.terms.length < 6 || x.terms.length > 10 || x.terms.some(t => !Array.isArray(t) || t.length !== 2)) fail(key, `${lang}.terms must be 6–10 [cs, en] pairs`);
-    if (!Array.isArray(x.tasks) || x.tasks.length < 2 || x.tasks.length > 3 || x.tasks.some(t => !t.do || !t.answer)) fail(key, `${lang}.tasks must be 2–3 {do, answer}`);
+    if (!Array.isArray(x.tasks) || x.tasks.length < 2 || x.tasks.length > 4 || x.tasks.some(t => !t.do || !t.answer)) fail(key, `${lang}.tasks must be 2–4 {do, answer}`);
     const lab = x.lab || {};
     for (const f of ["name", "moodle", "watch"]) if (!lab[f]) fail(key, `${lang}.lab.${f} empty`);
     if (!("notebook" in lab)) fail(key, `${lang}.lab.notebook missing (use null)`);
