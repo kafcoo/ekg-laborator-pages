@@ -72,8 +72,19 @@ function gamePage(target) {
   frame.addEventListener("load", () => frame.focus());
 }
 
-$("nav").innerHTML = Object.entries(pages).map(([key, [label, icon]]) =>
-  `<a href="#${key}"><span class="nav-icon" aria-hidden="true">${icon}</span>${label}</a>`).join("");
+// Sidebar follows the course: heart → recording → signal analysis → study.
+const navGroups = [
+  [tr("Srdce","Heart"), ["vedeni","anatomie"]],
+  [tr("Měření EKG","ECG recording"), ["svody","snimani","filtrace"]],
+  [tr("Analýza signálu","Signal analysis"), ["detekce","hrv","atlas","optika"]],
+  [tr("Studium a zkouška","Study and exam"), ["skripta","zkouska","test","zdroje","hra"]],
+];
+const grouped = new Set(navGroups.flatMap(([, keys]) => keys));
+const rest = Object.keys(pages).filter(key => !grouped.has(key));
+if (rest.length) navGroups.push([tr("Další","More"), rest]);
+const navLink = key => `<a href="#${key}"><span class="nav-icon" aria-hidden="true">${pages[key][1]}</span>${pages[key][0]}</a>`;
+$("nav").innerHTML = navGroups.map(([label, keys]) =>
+  `<p class="nav-group">${label}</p>` + keys.filter(key => pages[key]).map(navLink).join("")).join("");
 
 let leave;
 function render(reset = false) {
