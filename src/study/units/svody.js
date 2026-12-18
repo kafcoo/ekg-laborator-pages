@@ -31,6 +31,8 @@ export default {
         answer: "Při −45° je I kladné a aVF záporné (levá odchylka). Při 120° je I záporné a aVF kladné (pravá odchylka). Rychlý odhad osy: znaménka I a aVF určí kvadrant, svod s nejvyšším R míří nejblíž k ose a bifázický svod je na ni kolmý." },
       { do: "V kartě <b>Projekce téhož modelového stahu</b> přepni <b>Řazení</b> na <b>Cabrera</b> a vyber svod −aVR. Potom v kartě <b>10 elektrod a 12 svodů</b> vyber v <b>Zapojení svodu</b> aVR a V1 a přečti si, které elektrody jsou plus a minus.",
         answer: "V Cabrerově řazení jdou svody aVL, I, −aVR, II, aVF, III podle úhlu, −aVR (+30°) vyplní mezeru mezi I a II. aVR je pravá ruka proti průměru zbylých končetin, V1 je hrudní elektroda proti Wilsonově svorce. Svody jsou tedy kombinace elektrod, ne elektrody samy." },
+      { do: "V kartě <b>Detektiv osy</b> se podívej jen na QRS ve svodech I a aVF, vyber kvadrant a posuvníkem odhadni úhel. Klikni na <b>Vyhodnotit odhad</b> a odehraj aspoň pět stahů. Když si nevíš rady, zapni <b>Ukázat i svod II</b>.",
+        answer: "Znaménko QRS v I řekne, jestli osa míří doleva (kladné I), nebo doprava. Znaménko v aVF řekne, jestli míří dolů (kladné aVF), nebo nahoru. Tím máš kvadrant. Úhel upřesníš poměrem výchylek: osa leží blíž ke svodu s větší výchylkou a téměř nulový (bifázický) svod je na ni kolmý. Přesně platí úhel = atan2(aVF, I), stejně jako při odhadu osy z Biopacu." },
     ],
     lab: {
       name: "Biopac: EKG a elektrická osa",
@@ -83,6 +85,8 @@ export default {
         answer: "At −45° lead I is positive and aVF negative (left axis deviation). At 120° I is negative and aVF positive (right axis deviation). Quick axis estimate: the signs of I and aVF give the quadrant, the lead with the tallest R points closest to the axis, and a biphasic lead is perpendicular to it." },
       { do: "In the card <b>Projections of the same model beat</b> switch <b>Lead order</b> to <b>Cabrera</b> and choose lead −aVR. Then in the card <b>10 electrodes and 12 leads</b> choose in <b>Lead connections</b> aVR and V1 and read which electrodes are plus and minus.",
         answer: "In the Cabrera order the leads go aVL, I, −aVR, II, aVF, III by angle, and −aVR (+30°) fills the gap between I and II. aVR is the right arm against the mean of the other limbs, V1 is a chest electrode against the Wilson terminal. Leads are therefore combinations of electrodes, not the electrodes themselves." },
+      { do: "In the <b>Axis detective</b> card look only at the QRS in leads I and aVF, choose the quadrant and estimate the angle with the slider. Press <b>Check the estimate</b> and play at least five beats. If you get stuck, tick <b>Also show lead II</b>.",
+        answer: "The sign of the QRS in I tells whether the axis points left (positive I) or right. The sign in aVF tells whether it points down (positive aVF) or up. That gives the quadrant. The ratio of the deflections refines the angle: the axis is closer to the lead with the larger deflection, and a nearly zero (biphasic) lead is perpendicular to it. Exactly, angle = atan2(aVF, I), just as when you estimate the axis from the Biopac recording." },
     ],
     lab: {
       name: "Biopac: ECG and electrical axis",

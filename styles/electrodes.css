@@ -139,3 +139,9 @@
   .electrode-pin { width: 2rem; }
   .electrode-figure figcaption { padding: .55rem .65rem; }
 }
+/* B2 axis detective (src/labs/axis-detective.js). */
+.axis-detective-leads { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-bottom: .8rem; }
+.axis-detective-result { align-items: start; }
+.axis-detective-map { max-width: 300px; margin: 0 auto; }
+.axis-detective-result .callout { margin-top: 0; }
+.axis-detective-result .callout p { margin: 0 0 .5rem; }

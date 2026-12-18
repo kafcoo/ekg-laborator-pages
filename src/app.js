@@ -8,6 +8,7 @@ import { study, studyOrigin, tr } from "./study/study.js";
 import { anatomyExplorer, mountAnatomyExplorer } from "./labs/heart.js";
 import { conductionMap, conductionGuide, mountConduction } from "./labs/conduction.js";
 import { mountFlow } from "./labs/flow.js";
+import { mountAxisDetective } from "./labs/axis-detective.js";
 import { mountElectrodes } from "./labs/electrodes.js";
 import { mountAcquisition } from "./labs/acquisition.js";
 import { renderAtlasPair } from "./labs/atlas-comparison.js";
@@ -420,7 +421,7 @@ function leadPage(target) {
       <g id="lead-axes"></g><path id="vcg-loop" fill="none" stroke="${colors.blue}" stroke-width="2"/><path id="mean-axis" fill="none" stroke="${colors.accent}" stroke-width="3"/><circle id="axis-end" r="4" fill="${colors.accent}"/>
     </svg>` + t('<label for="axis">Elektrická osa <output id="angle-value"></output></label><input id="axis" type="range" min="-180" max="180" value="60"><p id="axis-hint" class="callout" aria-live="polite"></p>') + legend([[colors.accent, t("Výsledný směr")], [colors.blue, t("Schematická smyčka QRS")]]))}
     ${card(t("Projekce téhož modelového stahu"), '<div class="controls">' + select("lead-order", t("Řazení"), [["regular",t("Standardní")],["cabrera","Cabrera"]]) + select("lead-active", t("Zobrazený svod"), []) + '</div>' + canvas("projection", t("Modelová projekce QRS")) + '<div id="lead-values" class="table-wrap"></div>')}
-    </div><div id="lead-electrodes"></div>${card(t("Jak vzniká dvanáct svodů"), noteCards(leadNotes) + source(t('Lead systems, sn. 2–46 · Zápočet, s. 1 · <a href="https://doi.org/10.1016/j.jacc.2007.01.024">AHA, technologie EKG a Cabrera</a>')))}</div>`;
+    </div><div id="axis-detective"></div><div id="lead-electrodes"></div>${card(t("Jak vzniká dvanáct svodů"), noteCards(leadNotes) + source(t('Lead systems, sn. 2–46 · Zápočet, s. 1 · <a href="https://doi.org/10.1016/j.jacc.2007.01.024">AHA, technologie EKG a Cabrera</a>')))}</div>`;
   const update = () => {
     const theta = +$("axis").value;
     const leads = order[$("lead-order").value];
@@ -462,6 +463,7 @@ function leadPage(target) {
   $("lead-order").onchange = reorder;
   $("lead-active").onchange = update;
   reorder();
+  mountAxisDetective($("axis-detective"));
   return mountElectrodes($("lead-electrodes"));
 }
 
