@@ -1,0 +1,53 @@
+// Start page: what the course is about, how to use the app, and the unit map.
+import { tr } from "./study.js";
+import { parts, unitText, units } from "./units/index.js";
+
+const chain = () => [
+  tr("Srdce", "Heart"), tr("Akční potenciál", "Action potential"), tr("Svody", "Leads"),
+  tr("Snímání", "Acquisition"), tr("Filtrace", "Filtering"), tr("Detekce R", "R detection"),
+  "HRV", tr("Arytmie", "Arrhythmias"),
+].map(step => `<li>${step}</li>`).join("");
+
+const partTitles = () => [
+  [tr("Část 1 · Srdce a jeho elektrická aktivita", "Part 1 · The heart and its electrical activity"), tr("zkouškové okruhy 1–7", "exam topics 1–7")],
+  [tr("Část 2 · Snímání a analýza EKG", "Part 2 · ECG acquisition and analysis"), tr("zkouškové okruhy 8–14", "exam topics 8–14")],
+];
+
+export function startPage(target, pages) {
+  let n = 0;
+  const map = parts.map((keys, p) => {
+    const [title, range] = partTitles()[p];
+    const items = keys.map(key => {
+      n += 1;
+      const text = unitText(key);
+      const topics = units[key].topics.length ? `${tr("okruhy", "topics")} ${units[key].topics.join(", ")}` : tr("cvičení", "seminar");
+      return `<li><a class="start-unit" href="#${key}"><span class="start-num">${n}</span>
+        <span><b>${pages[key][0]}</b><small>${text ? text.summary : ""}</small></span>
+        <span class="start-topics">${topics}</span></a></li>`;
+    }).join("");
+    return `<section class="card"><h2>${title}</h2><p class="muted">${range}</p><ol class="start-units">${items}</ol></section>`;
+  }).join("");
+
+  target.innerHTML = `<div class="stack">
+    <section class="card start-chain">
+      <h2>${tr("O čem předmět je", "What the course is about")}</h2>
+      <p>${tr(
+        "Předmět spojuje dvě poloviny: jak srdce vytváří elektrický signál a jak ho technicky zachytit, vyčistit a vyhodnotit. Každá jednotka je jeden článek řetězce. Když pochopíš, kde v něm jsi, víš i proč na dané věci záleží.",
+        "The course connects two halves: how the heart creates an electrical signal, and how to record, clean and evaluate it. Each unit is one link in the chain. Once you know where you are in it, you also know why it matters.")}</p>
+      <ol class="chain">${chain()}</ol>
+    </section>
+    <div class="grid start-how">
+      <section class="card"><h2>${tr("Jak s laboratoří pracovat", "How to use the lab")}</h2>
+        <ul>
+          <li>${tr("<b>Na cvičení:</b> otevři jednotku podle tématu hodiny, projdi „Úkoly v laboratoři“ a pak blok „Na cvičení“, který navazuje na zadání v e-learningu.", "<b>In the seminar:</b> open the unit for the day's topic, work through “Tasks in this lab”, then the “In the seminar” block, which links to the e-learning assignment.")}</li>
+          <li>${tr("<b>K přednášce:</b> „Co se naučíš“ a „Minimum základů“ shrnují, co si z přednášky odnést.", "<b>With the lecture:</b> “What you will learn” and “Basics for newcomers” summarise what to take away from the lecture.")}</li>
+          <li>${tr("<b>Před zkouškou:</b> „Zkontroluj se“ v každé jednotce, pak skripta a otázky ke zkoušce.", "<b>Before the exam:</b> “Check yourself” in each unit, then the study guide and the exam questions.")}</li>
+        </ul></section>
+      <section class="card"><h2>${tr("Doporučené pořadí", "Recommended order")}</h2>
+        <p>${tr("Jednotky jdou v pořadí přednášek a cvičení. Každá končí odkazem na další, takže můžeš jít od začátku do konce bez hledání.", "The units follow the order of the lectures and seminars. Each one ends with a link to the next, so you can go from start to finish without searching.")}</p>
+        <p>${tr("Ústní zkouška je <b>v angličtině</b>: v každé jednotce najdeš klíčové pojmy CZ → EN.", "The oral exam is <b>in English</b>: every unit lists the key terms in English and Czech.")}</p>
+        <p><a class="action primary" href="#${parts[0][0]}">${tr("Začít první jednotkou", "Start with unit 1")} →</a></p></section>
+    </div>
+    ${map}
+  </div>`;
+}
