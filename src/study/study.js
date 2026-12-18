@@ -8,6 +8,8 @@ export const tr = (cs,en) => language === "en" ? en : cs;
 const labels = [tr("Neprobráno","Unseen"),tr("Zopakovat","Repeat"),tr("Váhám","Unsure"),tr("Umím","Know it")];
 const key = "dvk-study-v1";
 let marks = {}, saved;
+// Chapter of the study guide the exam page was opened from, kept across a lab visit.
+export const studyOrigin = () => saved?.chapter ?? null;
 try {
   const data = JSON.parse(localStorage.getItem(key));
   for (const {id} of guide) if ([1,2,3].includes(data?.[id])) marks[id] = data[id];
@@ -121,7 +123,8 @@ export function study(root, route) {
     });
     root.querySelectorAll("[data-lab]").forEach(a=>a.onclick=e=>{
       if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
-      saved={root,stop,y:scrollY};
+      const [, from, via] = location.hash.slice(1).split("/");
+      saved={root,stop,y:scrollY,chapter: via==="skripta" ? from : studyOrigin()};
       history.replaceState(null,"","#zkouska/return");
     });
   }

@@ -373,6 +373,7 @@ export async function qrsLab(target) {
       offset = segments[id]?.[1] ?? 0;
       slider.max = Math.max(0, current.input.length / 1000 - 4);
       slider.value = id === "noisy" || id === "synth" ? 6 : 0;
+      if (pendingStart != null) { slider.value = Math.max(0, Math.min(Number(slider.max), pendingStart)); pendingStart = null; }
       status.hidden = true;
       $("qrs-ready").hidden = false;
       $("qrs-legend").innerHTML = legend([
@@ -392,12 +393,27 @@ export async function qrsLab(target) {
     if(current) {score(); display();}
   };
   $("qrs-default").onclick = () => {windowSize.value=100; windowSize.oninput();};
+  let pendingStart = null;
+  try {
+    const back = sessionStorage.getItem("dvk-qrs-return");
+    sessionStorage.removeItem("dvk-qrs-return");
+    const saved = JSON.parse(sessionStorage.getItem("dvk-qrs-state") || "null");
+    if (back && saved) {
+      if ([...input.options].some(o => o.value === saved.source)) input.value = saved.source;
+      if ([...stage.options].some(o => o.value === saved.stage)) stage.value = saved.stage;
+      if (Number.isFinite(saved.tolerance)) windowSize.value = saved.tolerance;
+      if (Number.isFinite(saved.start)) pendingStart = saved.start;
+    }
+  } catch {}
   windowSize.oninput();
-  $("qrs-window").value = "±100 ms";
+  $("qrs-window").value = "±" + windowSize.value + " ms";
   input.onchange = update;
   stage.onchange = slider.oninput = display;
   $("to-hrv").onclick = () => {
-    try { sessionStorage.setItem("dvk-hrv-source", input.value); } catch {}
+    try {
+      sessionStorage.setItem("dvk-hrv-source", input.value);
+      sessionStorage.setItem("dvk-qrs-state", JSON.stringify({ source: input.value, stage: stage.value, tolerance: Number(windowSize.value), start: Number(slider.value) }));
+    } catch {}
   };
   await update();
 }
@@ -416,12 +432,12 @@ export async function hrvLab(target) {
     <span id="detector-control" hidden>${select("hrv-qrs-source", t("Záznam"), [["noisy",t("Syntetický · s rušením")],["synth",t("Syntetický · čistý")],...options(segments)])} ${select("hrv-detector", t("Detektor"), [["pan","Pan–Tompkins"],["ham","Hamilton"]])}</span>
     <label id="miss-control"><input type="checkbox" id="miss-r"> Vynechat jednu R značku</label>
     <span id="correct-control" hidden>${select("rr-treatment", t("Kontrola"), [["raw",t("Zobrazit surové RR")],["exclude",t("Vyřadit sloučené RR")],["restore",t("Obnovit známou značku")]])}</span></div>
-    <p data-status role="status"></p><p id="hrv-origin" class="callout"></p>
+    <p data-status role="status"></p><p id="hrv-origin" class="callout"></p><p id="hrv-basis" class="muted" aria-live="polite"></p>
     <div id="hrv-ready" class="stack" hidden><div><h3>Vrcholy R a intervaly</h3>${canvas("hrv-r", t("Časové značky R a výukové EKG tam, kde je k dispozici"), "short")}</div>
     <div><h3>Tachogram</h3>${canvas("tachogram", t("Délka RR nebo NN v čase"))}</div>
     ${legend([[colors.blue,t("Pozorované R nebo surové RR")],[colors.accent,t("Použitelné NN")],[colors.alternate,t("Vynechaná, obnovená nebo ektopická značka")]])}
     <div id="nn-metrics"></div><div id="hrv-impact"></div><div id="hrv-table"></div>
-    <a class="action" href="#detekce">Zpět k detekci QRS</a></div></section>
+    <a class="action" id="hrv-back" href="#detekce">Zpět k detekci QRS</a></div></section>
     <section class="card" id="hrv-extra" hidden><h2>Geometrické a spektrální zobrazení</h2><div class="controls">
     ${select("hrv-chart", t("Graf"), [["hist",t("Histogram")],["poincare",t("Poincarého graf")],["spectrum",t("Welchovo spektrum")]])}</div>
     ${canvas("hrv-plot", t("Zvolený geometrický nebo spektrální výstup"))}<p id="hrv-plot-copy" class="source" aria-live="polite"></p></section>
@@ -429,6 +445,7 @@ export async function hrvLab(target) {
     source(t('HRV, s. 2–47 · hrv_student.ipynb · Zápočet, s. 3 · <a href="https://doi.org/10.1161/01.cir.93.5.1043">Task Force</a>')))}</div>`;
   const $ = id => target.querySelector("#" + id);
   const input = $("hrv-source"), qrsSource = $("hrv-qrs-source"), detector = $("hrv-detector"), miss = $("miss-r"), treatment = $("rr-treatment");
+  $("hrv-back").onclick = () => { try { sessionStorage.setItem("dvk-qrs-return", "1"); } catch {} };
   let carry = null;
   try {
     carry = sessionStorage.getItem("dvk-hrv-source");
@@ -538,8 +555,14 @@ export async function hrvLab(target) {
       $("hrv-origin").textContent = origin;
       let times = observed.slice(1), nn = rr.map(() => null);
       const verified = ["example", "long", "ectopic"].includes(type);
-      const restored = verified && missing != null && treatment.value === "restore";
-      if (verified) nn = rr.map((value, i) => rejected.includes(i) ? null : value);
+      const mode = missing != null ? treatment.value : null;
+      const restored = verified && mode === "restore";
+      const rawMode = verified && mode === "raw";
+      if (verified) nn = rr.map((value, i) => rejected.includes(i) && !rawMode ? null : value);
+      $("hrv-basis").textContent = mode === "raw"
+        ? t("Výstup počítán z: surových RR. Sloučený interval 1 650 ms zůstává v řadě, proto jsou metriky i tachogram zkreslené a nejde o NN.")
+        : mode === "exclude" ? t("Výstup počítán z: NN po vyřazení sloučeného intervalu. Zůstávají dva NN oddělené mezerou, RMSSD přes mezeru nelze spočítat.")
+        : mode === "restore" ? t("Výstup počítán z: obnovených značek. Vrací se původní řada čtyř NN.") : "";
       if (restored) {
         nn = examples;
         times = original.slice(1);
@@ -557,12 +580,12 @@ export async function hrvLab(target) {
         events: marks, brackets: mergedInterval });
       const rrTrace = { times: observed.slice(1), values: rr, dots: true, color: colors.blue };
       const nnTrace = { times, values: nn, dots: true };
-      const showBoth = !verified || rejected.length > 0;
+      const showBoth = !verified || (rejected.length > 0 && !rawMode);
       const rrValues = showBoth ? [rr, nn] : [nn];
       const series = showBoth ? [rrTrace, nnTrace] : [nnTrace];
       if (missing != null) series.push({ times: [observed[2]], values: [rr[1]], dots: true, color: colors.alternate });
       plot($("tachogram"), { series, x, y: bounds(rrValues, .13), yLabel: t("Délka [ms]") });
-      $("nn-metrics").innerHTML = verified ? `<div class="metrics">${metric(t("Platné NN"), stats.count)}
+      $("nn-metrics").innerHTML = verified ? `<div class="metrics">${metric(rawMode ? t("Surové RR") : t("Platné NN"), stats.count)}
         ${metric("SDNN", number(stats.sdnn," ms"))}${metric("RMSSD", number(stats.rmssd," ms"))}
         ${metric("NN50", Number.isFinite(stats.pnn50) ? stats.nn50 : "—")}${metric("pNN50", pct(stats.pnn50))}</div>`
         : `<div class="metrics">${metric(t("Kandidátní RR"), rr.length)}${metric(t("Průměr RR"), number(average(rr)," ms"))}</div>`;

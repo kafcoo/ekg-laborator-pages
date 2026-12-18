@@ -234,6 +234,7 @@
 #sim .sSlide input {
   display: block;
 }
+/* The timing caution sits below the step bar, so a changing notice never moves the step buttons (UX-009). */
 #s-warn:not(:empty),
 #s-caution:not(:empty) {
   border-left: 3px solid var(--accent);

@@ -67,7 +67,7 @@ ${cabrera.map(([name, angle, x, y]) => `<path d="M177 104h87" transform="rotate(
 </g></svg>
 <figcaption>Frontal-plane teaching diagram. The dashed aVR and solid −aVR directions lie on the same line. After −aVR, the sequence continues through the three inferior views II, aVF and III. Angles denote the lead axes.</figcaption>
 </figure>
-<p>The advantage is clear when a change is most prominent in the inferior views. II, aVF and III sit next to each other in the sequence with equal angular spacing. Adjacent traces then show successive changes in projection of the same electrical event. The chest leads remain V1 to V6, and the heart and electrodes stay in place when the display changes. The <a href="#skripta/6">chapter on leads</a> gives the derivation, and the <a href="#snimani/11/skripta">acquisition lab</a> shows sampling and both display orders.</p>
+<p>The advantage is clear when a change is most prominent in the inferior views. II, aVF and III sit next to each other in the sequence with equal angular spacing. Adjacent traces then show successive changes in projection of the same electrical event. The chest leads remain V1 to V6, and the heart and electrodes stay in place when the display changes. The <a href="#skripta/6">chapter on leads</a> gives the derivation, the <a href="#snimani/11/skripta">acquisition lab</a> shows oversampling, and both display orders can be switched in the <a href="#svody">leads lab</a> (Order: Standard / Cabrera).</p>
 
 <section><h2>Oral exam outline · 7 minutes</h2><ol>
 <li><strong>1½ min · Digital recording.</strong> Trace the analogue filter, sampling and quantisation. Show aliasing using a specific frequency.</li>

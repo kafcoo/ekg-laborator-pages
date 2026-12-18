@@ -196,6 +196,37 @@ export function paint(canvas, rs, time, o) {
       g.setLineDash([]);
     }
     if (xkey === null) line(X(time), y + 18, X(time), y + H, "#ffe899a8");
+    if (xkey !== null) {
+      // Numeric axes for pressure–volume loops: volume (mL) on x, pressure (mmHg) on y.
+      g.save();
+      g.font = "10px system-ui";
+      g.fillStyle = "#9fb3c8";
+      const nice = (a, b, n) => {
+        const raw = (b - a) / n,
+          p = 10 ** Math.floor(Math.log10(raw)),
+          step = [1, 2, 5, 10].find((m) => m * p >= raw) * p,
+          out = [];
+        for (let v = Math.ceil(a / step) * step; v <= b + 1e-9; v += step)
+          out.push(v);
+        return out;
+      };
+      g.textBaseline = "alphabetic";
+      // Units are in the panel title (mmHg / ml); ticks near the edges are dropped so no label is clipped.
+      g.textAlign = "center";
+      nice(xlo, xhi, 4).forEach((v) => {
+        const u = x + 5 + ((v - xlo) / (xhi - xlo)) * (W - 10);
+        if (u < x + 16 || u > x + W - 16) return;
+        line(u, y + H - 9, u, y + H - 6, "#6d819a");
+        g.fillText(Math.round(v), u, y + H - 0.5);
+      });
+      g.textAlign = "left";
+      const ys = nice(lo, hi, 3).filter((v) => Y(v) >= y + 24 && Y(v) <= y + H - 11);
+      ys.forEach((v) => {
+        line(x, Y(v), x + 4, Y(v), "#6d819a");
+        g.fillText(Math.round(v), x + 6, Y(v) + 3);
+      });
+      g.restore();
+    }
     g.fillStyle = "#e3edf8";
     g.fillText(label, x + 8, y + 15);
     g.restore();

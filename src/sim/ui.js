@@ -287,12 +287,14 @@ export async function mount(root, route, signal) {
   if (signal.aborted) return;
   let state = initial(),
     layout = {};
+  let prevSaved = null;
   try {
     const saved = await record("@last");
-    if (saved && validate(saved)) state = withExperiments(saved);
+    if (saved && validate(saved)) state = prevSaved = withExperiments(saved);
     layout = (await record("@layout")) || {};
   } catch {}
-  let badLink = false;
+  let badLink = false,
+    linkHold = null;
   if (route?.startsWith("v1-"))
     try {
       const c = JSON.parse(
@@ -301,6 +303,7 @@ export async function mount(root, route, signal) {
       if (!check(c) || conflict(c)) throw Error();
       state = initial();
       state.logs[0][0].c = { pulmonaryZ: 0, pesp: 0, ...c };
+      linkHold = { json: JSON.stringify(state.logs), prev: prevSaved };
     } catch {
       badLink = true;
     }
@@ -339,7 +342,6 @@ export async function mount(root, route, signal) {
    .map(([k, v]) => `<button id="s-tab${k}" aria-controls="s-${separateTabs.has(k) ? k : "board"}">${v}</button>`)
    .join("")}</div>
  <div id="s-warn" role="alert"></div>
- <div id="s-caution" role="status"></div>
  <section id="s-volume" aria-labelledby="s-tabvolume" class="dvLab" hidden></section>
  <section id="s-ct" aria-labelledby="s-tabct" class="dvLab" hidden></section>
  <section id="s-loop" aria-labelledby="s-tabloop" class="dvLab" hidden></section>
@@ -349,6 +351,7 @@ export async function mount(root, route, signal) {
  <div class="sRail"><button id="s-play" aria-label="${tr("Přehrát", "Play")}">▶</button><button id="s-back" aria-label="${tr("Zpět o 2 milisekundy", "Back 2 milliseconds")}">−2 ms</button><button id="s-next" aria-label="${tr("Vpřed o 2 milisekundy", "Forward 2 milliseconds")}">+2 ms</button>
  <select id="s-speed" aria-label="${tr("Rychlost přehrávání", "Playback speed")}"><option>0.1×</option><option selected>0.25×</option><option>0.5×</option><option>1×</option><option>2×</option></select>
  <input id="s-time" type="range" step="2" aria-label="${tr("Čas", "Time")}"><output id="s-clock" for="s-time" aria-live="off"></output></div>
+ <div id="s-caution" role="status"></div>
  <div id="s-modes">
  <button id="s-electric">${tr("Vzruch", "Impulse")}</button>
  <button id="s-tissue">${tr("Anatomie", "Anatomy")}</button>
@@ -499,13 +502,24 @@ export async function mount(root, route, signal) {
     base = null;
   const createWorker = () =>
     new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
-  let sim, first, second;
+  let sim, first, second, custom = false;
   const warn = (msg) => ($("warn").textContent = msg);
   const storageFail = () =>
     warn(tr("Uložení selhalo. Použij JSON.", "Storage failed. Use JSON."));
+  // A shared link must not overwrite the previous autosave until the user edits
+  // the opened experiment; then the old work is kept under "@last-before-link".
+  const takeOver = () => {
+    const h = linkHold;
+    linkHold = null;
+    return h?.prev ? record("@last-before-link", structuredClone(h.prev)) : null;
+  };
   const write = () => {
     clearTimeout(seekSave);
-    return record("@last", structuredClone(state)).catch(storageFail);
+    if (linkHold && JSON.stringify(state.logs) === linkHold.json)
+      return Promise.resolve();
+    return Promise.resolve(takeOver())
+      .then(() => record("@last", structuredClone(state)))
+      .catch(storageFail);
   };
   const stop = () => {
     playing = false;
@@ -660,7 +674,7 @@ export async function mount(root, route, signal) {
   }
   function sync() {
     const c = now(),
-      n = getPreset(c);
+      n = custom ? -1 : getPreset(c);
     lastConfig = c;
     $("case").value = n;
     $("projection").value = c.projection ?? 0;
@@ -728,9 +742,9 @@ export async function mount(root, route, signal) {
               ));
     }
     const hasB = state.logs.length === 2;
-    $("fork").textContent = hasB ? tr("Zpět k A", "Revert to A") : "＋ B";
+    $("fork").textContent = hasB ? tr("Zpět k A (zahodí B)", "Back to A (discards B)") : "＋ B";
     $("fork").setAttribute("aria-label", hasB
-      ? tr("Zahodit variantu B a vrátit se k A", "Discard run B and return to A")
+      ? tr("Zahodí variantu B a vrátí se k A. Nejdřív ulož do Knihovny.", "Discards run B and returns to A. Save to the Library first.")
       : tr("Vytvořit variantu B pro porovnání", "Create run B for comparison"));
     $("time").min = Math.max(0, state.max - historyMs());
     $("time").max = Math.max(5000, state.max);
@@ -784,6 +798,7 @@ export async function mount(root, route, signal) {
       request();
   }
   function edit(c, fast = false) {
+    custom = false;
     if (
       state.logs.at(-1).length >= 1000 &&
       state.logs.at(-1).at(-1).t !== state.time
@@ -842,6 +857,8 @@ export async function mount(root, route, signal) {
   function open(s, resetMap = true) {
     if (!validate(s)) throw Error("version");
     stop();
+    custom = false;
+    if (linkHold) takeOver()?.catch(storageFail);
     base = null;
     state = withExperiments(s);
     restoreHistory();
@@ -859,8 +876,14 @@ export async function mount(root, route, signal) {
     request();
     write();
   }
+  // "Custom" keeps the current parameters and only marks them as user-defined.
   function setCase(i) {
-    if (i < 0) return;
+    if (i < 0) {
+      custom = true;
+      sync();
+      return;
+    }
+    custom = false;
     const c = {
       ...defaults,
       ...preset[i],
@@ -1041,6 +1064,16 @@ export async function mount(root, route, signal) {
   $("block").onclick = () => setCase(7);
   $("reset").onclick = () => open({ ...initial(), time: 0, max: 0 });
   $("fork").onclick = () => {
+    if (
+      state.logs.length === 2 &&
+      !confirm(
+        tr(
+          "Zahodit variantu B a vrátit se k A? Pokud ji chceš zachovat, zvol Zrušit a ulož ji v Knihovně.",
+          "Discard run B and go back to A? To keep it, choose Cancel and save it in the Library.",
+        ),
+      )
+    )
+      return;
     anchor = null;
     stop();
     if (state.logs.length === 2) {
@@ -1869,6 +1902,15 @@ export async function mount(root, route, signal) {
     $("window").textContent = Math.round(visibleSpan) + " ms";
   }
   if (badLink) warn(tr("Neplatný odkaz", "Invalid link"));
+  else if (linkHold)
+    warn(
+      prevSaved
+        ? tr(
+            "Otevřeno z odkazu. Tvoje předchozí práce zůstává uložená a vrátí se po opuštění stránky. Pokud nastavení z odkazu upravíš, předchozí práce se zálohuje pod klíčem „@last-before-link“.",
+            "Opened from a link. Your previous work stays saved and returns when you leave this page. If you edit the linked settings, the previous work is backed up under the key “@last-before-link”.",
+          )
+        : tr("Otevřeno z odkazu.", "Opened from a link."),
+    );
   arrange();
   if (o.cut !== 220) align();
   tab(state.logs.length === 2 ? "compare" : "heart");

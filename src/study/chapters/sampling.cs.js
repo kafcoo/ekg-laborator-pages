@@ -67,7 +67,7 @@ ${cabrera.map(([name, angle, x, y]) => `<path d="M177 104h87" transform="rotate(
 </g></svg>
 <figcaption>Výukové schéma frontální roviny. Přerušovaný směr aVR a plný směr −aVR leží na jedné přímce. Za −aVR následují tři dolní pohledy II, aVF a III. Úhly označují osy svodů.</figcaption>
 </figure>
-<p>Praktická výhoda je vidět třeba při sledování změny, která je nejvýraznější v dolních pohledech. II, aVF a III jsou v posloupnosti vedle sebe a odstup mezi jejich úhly je stejný. Sousední křivky tak lze číst jako postupné změny projekce jednoho elektrického děje. Hrudní svody zůstávají V1 až V6. Srdce ani elektrody se při změně výpisu neposouvají. Podrobnější odvození poskytuje <a href="#skripta/6">kapitola o svodech</a> a <a href="#snimani/11/skripta">laboratoř snímání</a> ukazuje vzorkování i obě pořadí.</p>
+<p>Praktická výhoda je vidět třeba při sledování změny, která je nejvýraznější v dolních pohledech. II, aVF a III jsou v posloupnosti vedle sebe a odstup mezi jejich úhly je stejný. Sousední křivky tak lze číst jako postupné změny projekce jednoho elektrického děje. Hrudní svody zůstávají V1 až V6. Srdce ani elektrody se při změně výpisu neposouvají. Podrobnější odvození poskytuje <a href="#skripta/6">kapitola o svodech</a> <a href="#snimani/11/skripta">laboratoř snímání</a> ukazuje nadvzorkování a obě pořadí lze přepínat v <a href="#svody">laboratoři svodů</a> (Řazení: Standardní / Cabrera).</p>
 
 <section><h2>Osnova ústní odpovědi · 7 minut</h2><ol>
 <li><strong>1½ min · Digitální záznam.</strong> Projdi analogový filtr, odběr vzorků a kvantování. Vysvětli alias na konkrétní frekvenci.</li>

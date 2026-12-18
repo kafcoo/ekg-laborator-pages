@@ -3,7 +3,7 @@ import { t, language, setLanguage } from "./shared/i18n.js";
 import { canvas, colors, details, fmt, legend, plot, select, clearPlots, redrawPlots } from "./shared/plot.js";
 import { atlas, normalCycle, sample, sinus } from "./labs/rhythms.js";
 import { anatomy, leadNotes, acquisition, curriculum } from "./study/lessons.js";
-import { study, tr } from "./study/study.js";
+import { study, studyOrigin, tr } from "./study/study.js";
 import { anatomyExplorer, mountAnatomyExplorer } from "./labs/heart.js";
 import { conductionMap, conductionGuide, mountConduction } from "./labs/conduction.js";
 import { mountFlow } from "./labs/flow.js";
@@ -111,7 +111,7 @@ $("nav").innerHTML = navGroups.map(([label, keys]) =>
 let leave;
 function render(reset = false) {
   const [hash, route, origin] = location.hash.slice(1).split("/");
-  if (hash === "obsah") return;
+  if (hash === "obsah") { history.replaceState(null, "", location.pathname + location.search); return render(reset); }
   const key = Object.hasOwn(pages, hash) ? hash : "start";
   leave?.();
   clearPlots();
@@ -124,8 +124,9 @@ function render(reset = false) {
   });
   view.innerHTML = (["skripta","simulator"].includes(key) ? "" : hero(title, intro)) + unitTop(key) + '<div id="module"></div>' + unitBottom(key, pages);
   const target = $("module");
-  if (origin === "skripta" && /^([1-9]|1[0-4])$/.test(route)) {
-    target.insertAdjacentHTML("beforebegin", `<a class="reader-back" href="#skripta/${route}/return">← ${tr("Zpět do skript","Back to study guide")} · ${route}</a>`);
+  const chapter = origin === "skripta" ? route : key === "zkouska" && route === "return" ? studyOrigin() : null;
+  if (/^([1-9]|1[0-4])$/.test(chapter ?? "")) {
+    target.insertAdjacentHTML("beforebegin", `<a class="reader-back" href="#skripta/${chapter}/return">← ${tr("Zpět do skript","Back to study guide")} · ${chapter}</a>`);
   }
   if (!["start","skripta","zkouska","test","zdroje","hra","simulator"].includes(key)) {
     const n = Number(route);
@@ -416,7 +417,7 @@ function leadPage(target) {
     const selected = $("lead-active").value;
     const end = radial(theta, 103);
     const axisText = theta >= -30 && theta <= 90 ? t("orientační běžné rozmezí") :
-      theta > 90 ? t("pravá odchylka") : theta >= -90 ? t("levá odchylka") : t("extrémní osa");
+      theta > 90 && theta < 180 ? t("pravá odchylka") : theta >= -90 && theta < -30 ? t("levá odchylka") : t("extrémní osa");
     $("angle-value").value = fmt(theta, 0) + "°";
     $("axis-hint").textContent = t`${fmt(theta, 0)}° · ${axisText}. Pro odhad sleduj znaménka projekcí I, aVF a II.`;
     $("axis-end").setAttribute("cx", end[0]); $("axis-end").setAttribute("cy", end[1]);
@@ -517,4 +518,9 @@ function sourcesPage(target) {
     + t('<p>Naměřené EKG nemá referenční R anotace. U videa izolovaného srdce chybí podložená snímková frekvence a u souboru RR podrobný popis záznamu. Laboratoře tyto meze uvádějí vedle dat.</p>'))}</div>`;
 }
 
+// Skip link: move focus to the content without replacing the module route (#obsah would blank the page on reload).
+document.querySelector(".skip")?.addEventListener("click", event => {
+  event.preventDefault();
+  $("obsah").focus();
+});
 render();
