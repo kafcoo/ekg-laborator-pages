@@ -31,6 +31,8 @@ export default {
         answer: "Maximum integrace je vůči začátku QRS zpožděné, takže špička integrovaného signálu není poloha R. Po rozhodnutí se R zpřesní hledáním dominantní výchylky ve filtrovaném EKG." },
       { do: "Vyber <b>Záznam</b> „Syntetický · s rušením“, ve spodní kartě <b>Porovnání detekcí v celém zvoleném úseku</b> zkracuj posuvník <b>Tolerance párování</b> a sleduj tabulku. Pak zvol <b>Obnovit ±100 ms</b>.",
         answer: "S kratší tolerancí se některé dvojice detekce–reference přestanou počítat jako shoda, takže klesají TP a rostou FP a FN. Citlivost = TP/(TP+FN), PPV = TP/(TP+FP). Tolerance určuje, co je shoda, neříká nic o přesnosti vrcholu R." },
+      { do: "V kartě <b>Pevný a adaptivní práh</b> vyber pokus <b>Klesající amplituda</b> a porovnej v tabulce počty TP, FP a FN obou prahů. Pak u pevného prahu zkus posuvník snížit.",
+        answer: "Amplituda během záznamu klesá, takže pevný práh, který na začátku vyhovoval, postupně ztrácí stahy (FN). Snížíš-li ho, přestane ztrácet stahy, ale začne chytat šum a vlny T (FP). Pevný práh nevyhoví celému záznamu. Adaptivní práh je podíl z úrovně posledních stahů, klesá s amplitudou a najde stahy až do konce. Proto praktické detektory (včetně Pan–Tompkinse) prahy průběžně přepočítávají." },
     ],
     lab: {
       name: "Detekce QRS",
@@ -83,6 +85,8 @@ export default {
         answer: "The integration maximum is delayed relative to the QRS onset, so the peak of the integrated signal is not the R position. After the decision, R is refined by finding the dominant deflection in the filtered ECG." },
       { do: "Choose <b>Recording</b> “Synthetic · with noise”, and in the lower card <b>Detection comparison over the selected segment</b> shorten the slider <b>Pairing tolerance</b> and watch the table. Then press <b>Restore ±100 ms</b>.",
         answer: "With a shorter tolerance some detection–reference pairs stop counting as a match, so TP falls and FP and FN rise. Sensitivity = TP/(TP+FN), PPV = TP/(TP+FP). The tolerance defines what counts as a match and says nothing about how accurate the R peak is." },
+      { do: "In the card <b>Fixed and adaptive threshold</b> choose the experiment <b>Falling amplitude</b> and compare the TP, FP and FN counts of both thresholds in the table. Then try lowering the fixed threshold slider.",
+        answer: "The amplitude falls during the record, so a fixed threshold that suited the start gradually loses beats (FN). If you lower it, it stops losing beats but starts picking up noise and T waves (FP). A fixed threshold cannot suit the whole record. The adaptive threshold is a fraction of the level of the latest beats, falls with the amplitude and finds beats to the end. This is why practical detectors (Pan–Tompkins included) keep recomputing their thresholds." },
     ],
     lab: {
       name: "QRS detection",

@@ -4,6 +4,7 @@ import { bounds, canvas, colors, details, fmt, legend, metric, plot, plotX, sele
 import { filterNotes, hrvNotes, opticalNotes } from "../study/lessons.js";
 import { ecg, normalCycle, sample, sinus } from "./rhythms.js";
 import { mountRespirationHrv } from "./respiration-hrv.js";
+import { mountThresholdLab } from "./threshold-lab.js";
 
 const source = text => t`<p class="source">Podklady · ${text}</p>`;
 const foot = items => `<div class="details-grid">${items.map(([title, copy]) => details(title, copy)).join("")}</div>`;
@@ -233,8 +234,10 @@ export async function qrsLab(target) {
     <p class="muted">${toleranceControls[1]}</p><div id="qrs-metrics" aria-live="polite"></div>
     ${details(t("Jak se počítají metriky"), t("Značky se procházejí v časovém pořadí. První dostupná dvojice do ±100 ms vytvoří pár (TP). Obě její značky se už znovu nepoužijí. Nespárovaná referenční značka je FN, nespárovaná detekce je FP. Citlivost (Se) je TP/(TP+FN), PPV je TP/(TP+FP). Tolerance určuje, které dvojice počítáme jako shodu, a nezaručuje přesnou lokalizaci vrcholu R. U neanotovaného měření můžeme posoudit shodu detektorů."))}
     ${details(t("Zpoždění a původ implementací"), t("Pan–Tompkins je výuková adaptace na 1 000 Hz s jedním rozhodovacím kanálem. Nepřebírá kompletní dvojí sadu prahů ani všechny kroky původního algoritmu. Úvodní odhad prahu používá prvních 2,4 s. Druhý detektor je Hamilton z místní knihovny py-ecg-detectors. Po rozhodnutí oba lokalizují dominantní absolutní výchylku v okolí kandidáta na pomocném bezfázově filtrovaném EKG. Na časné špičce po startu je méně kontextu."))}
-    ${source(t('R detectors, s. 8–44 · r_detecting.ipynb · qrs_detection_colab.ipynb · <a href="https://pubmed.ncbi.nlm.nih.gov/3997178/">Pan a Tompkins, 1985</a>'))}</section></div>`;
+    ${source(t('R detectors, s. 8–44 · r_detecting.ipynb · qrs_detection_colab.ipynb · <a href="https://pubmed.ncbi.nlm.nih.gov/3997178/">Pan a Tompkins, 1985</a>'))}</section>
+    <div id="qrs-threshold"></div></div>`;
   const $ = id => target.querySelector("#" + id);
+  mountThresholdLab($("qrs-threshold"));
   const input = $("qrs-source"), slider = $("qrs-position"), stage = $("qrs-stage");
   const windowSize = $("qrs-tolerance");
   const pair = (a,b)=>matchPeaks(a,b,Number(windowSize.value));
