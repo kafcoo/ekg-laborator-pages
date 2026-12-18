@@ -31,6 +31,8 @@ export default {
         answer: "Extrasystola vytvoří dvojici nápadných intervalů: krátký 500 ms před ektopickým stahem a dlouhý 1 100 ms po něm. Oba zůstávají v RR, ale z NN se vyřadí, protože nevznikly sinusovým rytmem. HRV se počítá jen z normálních intervalů." },
       { do: "Vyber vstup <b>Pět minut syntetických NN</b>. V sekci Geometrické a spektrální zobrazení přepni <b>Graf</b> mezi <b>Histogram</b>, <b>Poincarého graf</b> a <b>Welchovo spektrum</b>. U každého si řekni, co je na ose x a co na ose y.",
         answer: "Histogram: x = délka NN [ms], y = počet intervalů ve třídě. Poincarého graf: x = NNₙ [ms], y = NNₙ₊₁ [ms], každý bod je dvojice sousedních intervalů. Welchovo spektrum: x = frekvence [Hz], y = výkon (PSD, ms²/Hz). Syntetická data mají složku 0,10 Hz (pásmo LF, 0,04–0,15 Hz) a 0,24 Hz (pásmo HF, 0,15–0,4 Hz). HF odpovídá dýchání." },
+      { do: "V kartě <b>Dýchání a pásma HRV</b> vyber pokus <b>Klidné dýchání · 15/min</b> a pak <b>Pomalé dýchání · 6/min</b>. U obou si zapiš hodnoty <b>Pík ve spektru</b>, <b>Pík leží v pásmu</b> a <b>LF/HF</b>.",
+        answer: "Při 15/min (0,25 Hz) leží pík v pásmu HF a LF/HF je malé. Při 6/min (0,1 Hz) se stejně velké kolísání přesune do pásma LF a LF/HF vyskočí na desítky, i když se sympatikus nezměnil. Pík je vždy na dechové frekvenci, poloha je dána dýcháním a jeho výška (výkon) amplitudou respirační arytmie, tedy vagem. Proto se u pomalého dýchání (pod asi 9 dechů za minutu) LF/HF nesmí vykládat jako sympatovagální rovnováha." },
     ],
     lab: {
       name: "HRV: analýza variability srdečního rytmu",
@@ -83,6 +85,8 @@ export default {
         answer: "The extrasystole creates a pair of conspicuous intervals: a short 500 ms one before the ectopic beat and a long 1,100 ms one after it. Both stay in RR but are removed from NN, because they did not come from the sinus rhythm. HRV is computed from normal intervals only." },
       { do: "Choose the input <b>Five minutes of synthetic NN intervals</b>. In the geometric and spectral section switch <b>Plot</b> between <b>Histogram</b>, <b>Poincaré plot</b> and <b>Welch spectrum</b>. For each, say what is on the x-axis and the y-axis.",
         answer: "Histogram: x = NN length [ms], y = number of intervals in the bin. Poincaré plot: x = NNₙ [ms], y = NNₙ₊₁ [ms], each point is a pair of neighbouring intervals. Welch spectrum: x = frequency [Hz], y = power (PSD, ms²/Hz). The synthetic data contain a 0.10 Hz component (LF band, 0.04–0.15 Hz) and a 0.24 Hz component (HF band, 0.15–0.4 Hz). HF corresponds to breathing." },
+      { do: "In the card <b>Breathing and the HRV bands</b> choose the experiment <b>Relaxed breathing · 15/min</b> and then <b>Slow breathing · 6/min</b>. For both, note <b>Spectral peak</b>, <b>Peak lies in the band</b> and <b>LF/HF</b>.",
+        answer: "At 15/min (0.25 Hz) the peak lies in the HF band and LF/HF is small. At 6/min (0.1 Hz) the same size of oscillation moves into the LF band and LF/HF jumps to tens, although the sympathetic activity has not changed. The peak is always at the breathing frequency: its position is set by the breathing and its height (power) by the amplitude of the respiratory arrhythmia, that is by the vagus. This is why with slow breathing (below about 9 breaths per minute) LF/HF must not be read as sympathovagal balance." },
     ],
     lab: {
       name: "HRV: heart rate variability analysis",

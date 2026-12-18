@@ -3,6 +3,7 @@ import { average, cumulative, longIntervals, matchPeaks, timeStats, welch } from
 import { bounds, canvas, colors, details, fmt, legend, metric, plot, plotX, select } from "../shared/plot.js";
 import { filterNotes, hrvNotes, opticalNotes } from "../study/lessons.js";
 import { ecg, normalCycle, sample, sinus } from "./rhythms.js";
+import { mountRespirationHrv } from "./respiration-hrv.js";
 
 const source = text => t`<p class="source">Podklady · ${text}</p>`;
 const foot = items => `<div class="details-grid">${items.map(([title, copy]) => details(title, copy)).join("")}</div>`;
@@ -441,9 +442,11 @@ export async function hrvLab(target) {
     <section class="card" id="hrv-extra" hidden><h2>Geometrické a spektrální zobrazení</h2><div class="controls">
     ${select("hrv-chart", t("Graf"), [["hist",t("Histogram")],["poincare",t("Poincarého graf")],["spectrum",t("Welchovo spektrum")]])}</div>
     ${canvas("hrv-plot", t("Zvolený geometrický nebo spektrální výstup"))}<p id="hrv-plot-copy" class="source" aria-live="polite"></p></section>
+    <div id="hrv-respiration"></div>
     ${card(t("Co vychází z řady NN"), foot(hrvNotes) + details(t("Ruční příklad"), t("NN jsou 800, 850, 800 a 850 ms. Průměr je 825 ms. Výběrové SDNN = √(4 × 25² / 3) ≈ 28,87 ms. Všechny tři sousední rozdíly mají absolutní velikost 50 ms, takže RMSSD je 50 ms a NN50 je nula.")) +
     source(t('HRV, s. 2–47 · hrv_student.ipynb · Zápočet, s. 3 · <a href="https://doi.org/10.1161/01.cir.93.5.1043">Task Force</a>')))}</div>`;
   const $ = id => target.querySelector("#" + id);
+  mountRespirationHrv($("hrv-respiration"));
   const input = $("hrv-source"), qrsSource = $("hrv-qrs-source"), detector = $("hrv-detector"), miss = $("miss-r"), treatment = $("rr-treatment");
   $("hrv-back").onclick = () => { try { sessionStorage.setItem("dvk-qrs-return", "1"); } catch {} };
   let carry = null;
