@@ -250,8 +250,12 @@
 #sim .sInfo {
   margin: 15px 0;
 }
+/* The side panel fills the height of the left column (contain: size keeps it
+   from stretching the row); it scrolls only when its content does not fit. */
 #sim .sSide {
-  max-height: calc(var(--sz) + var(--sg) + 145px);
+  align-self: stretch;
+  contain: size;
+  min-height: calc(var(--sz) + var(--sg) + 145px);
   overflow: auto;
   scrollbar-width: thin;
 }
@@ -260,7 +264,9 @@
     grid-template-columns: minmax(0, 1fr);
   }
   #sim .sSide {
-    max-height: none;
+    contain: none;
+    min-height: 0;
+    align-self: start;
   }
   .sChecks {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -474,7 +480,9 @@
   grid-template-columns: minmax(0, 1fr);
 }
 #sim.zoomed .sSide {
-  max-height: none;
+  contain: none;
+  min-height: 0;
+  align-self: start;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 10px;
