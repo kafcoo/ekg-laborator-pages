@@ -85,3 +85,7 @@ Kontroly vizualizací spustíš příkazy `node scripts/verify-visual.mjs cs` a 
 - Ve svodech si přepni IEC a AHA, porovnej kladné a záporné vstupy a procvič všech deset míst na mapě. Rozhodující je kód elektrody.
 - V simulátoru snímání porovnej vliv DRL, CMRR, nevyvážení vstupů a posunu výstupní reference. Schéma je idealizovaný model pro 50 Hz. Hodnoty ukazují chování modelu a nejsou specifikací zdravotnického přístroje.
 - V detekci QRS mění posuvník toleranci při párování značek od 0 do 200 ms. Výchozí hodnota je 100 ms. Detektory samotné ani předané RR intervaly tím neměníš.
+
+## Licence
+
+Kód je pod licencí MIT ([LICENSE](LICENSE)), výukové texty pod CC BY 4.0. Cizí data a ilustrace mají vlastní licence a záznamy ze cvičení v `data/` licencí repozitáře pokryté nejsou. Podrobnosti jsou v [LICENSE-CONTENT.md](LICENSE-CONTENT.md).
