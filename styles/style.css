@@ -130,6 +130,13 @@ details + details { margin-top: .5rem; }
 summary { cursor: pointer; font-weight: 700; }
 details p { margin: .55rem 0 .2rem; }
 .details-grid details + details { margin-top: 0; }
+.details-grid details[open] > :not(summary) { display: none; }
+.details-grid details[open] { border-color: var(--accent); }
+.details-grid details[open] summary { color: var(--accent); }
+.details-panel { margin-top: .75rem; padding: .75rem 1rem; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent-surface); }
+.details-panel[hidden] { display: none; }
+.details-panel > :first-child { margin-top: 0; }
+.details-panel > :last-child { margin-bottom: 0; }
 .exam-topics details { padding-block: 0; }
 .exam-topics summary { padding-block: .8rem; }
 .exam-answer { max-width: 76ch; padding-bottom: .85rem; }

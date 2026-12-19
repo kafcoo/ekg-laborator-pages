@@ -7,6 +7,25 @@ export const fmt = (x, digits = 1) => Number(x).toLocaleString(numberLocale, { m
 export const select = (id, label, items) => `<label for="${id}">${label} <select id="${id}">${items.map(([value, name]) => `<option value="${value}">${name}</option>`).join("")}</select></label>`;
 export const canvas = (id, label, size = "") => `<canvas id="${id}" class="plot ${size}" role="img" aria-label="${label}">${label}</canvas>`;
 export const details = (title, copy) => `<details><summary>${title}</summary><p>${copy}</p></details>`;
+// Záložky v .details-grid: otevřená je jen jedna a její obsah se zobrazí
+// v panelu přes celou šířku pod řadou tlačítek (mřížka se tak nerozbije).
+document.addEventListener("toggle", event => {
+  const item = event.target;
+  const grid = item instanceof HTMLDetailsElement ? item.parentElement : null;
+  if (!grid?.classList.contains("details-grid")) return;
+  if (item.open) for (const other of grid.querySelectorAll(":scope > details[open]")) if (other !== item) other.open = false;
+  let panel = grid.nextElementSibling;
+  if (!panel?.classList.contains("details-panel")) {
+    panel = document.createElement("div");
+    panel.className = "details-panel";
+    panel.setAttribute("role", "region");
+    grid.after(panel);
+  }
+  const current = grid.querySelector(":scope > details[open]");
+  panel.hidden = !current;
+  panel.innerHTML = current ? [...current.children].filter(child => child.tagName !== "SUMMARY").map(child => child.outerHTML).join("") : "";
+  if (current) panel.setAttribute("aria-label", current.querySelector("summary").textContent.trim());
+}, true);
 export const metric = (label, value) => `<div class="metric"><strong>${value}</strong><span>${label}</span></div>`;
 export const legend = items => `<div class="legend">${items.map(([color, label]) => `<span><i style="background:${color}"></i>${label}</span>`).join("")}</div>`;
 
