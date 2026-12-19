@@ -1,6 +1,7 @@
 export default {
   topics: [13],
   chapter: 13,
+  sim: { scenario: "pvc", tab: "heart" },
   cs: {
     summary: "Arytmie čtené od fyziologie: kde vzruch vzniká, kde se vedení zdrží nebo zastaví a jak to ukáže EKG i laddergram.",
     why: "Poslední článek řetězu srdce → akční potenciál → svody → snímání → filtrace → detekce R → HRV → arytmie: teď umíš EKG nejen změřit, ale i přečíst. Každou arytmii odvodíš z toho, kde vzruch vzniká a kde se vedení zpomalí nebo zastaví.",
@@ -33,6 +34,10 @@ export default {
       { do: "Sjeď na kartu <b>Detektiv původu arytmie</b>. U neznámého proužku odpověz na tři otázky (vlastní P před každým QRS, šířka QRS, časování), klikni na <b>Vyhodnotit znaky</b> a teprve potom vyber rytmus. Odehraj aspoň pět proužků.",
         answer: "Tři otázky tě vedou od fyziologie k názvu: chybí-li QRS vlastní P, vzruch vznikl pod síněmi; široký QRS znamená šíření svalovinou (komora, blok raménka, preexcitace); úplná pauza znamená, že se SA uzel nepřenastavil, neúplná, že ano, a pauza bez předčasného stahu je výpadek (SA nebo AV blok). Když znaky sedí, název rytmu už bývá jen poslední krok." },
     ],
+    sim: {
+      do: "Otevři ve 3D scénář <b>PVC</b>, přehraj ho a v záložce Srdce sleduj, odkud se extrasystola šíří. Pak přepni na <b>12 svodů</b>. Proč je její QRS široký?",
+      answer: "Extrasystola vzniká v ložisku ve stěně komory a šíří se pomalu pracovní svalovinou, ne rychlými Purkyňovými vlákny. QRS má asi 140 ms (nad 120 ms) a nepředchází mu P. Pauza po ní je kompenzační: 484 + 1184 ms = dvě sinusové periody (2 × 834 ms).",
+    },
     lab: {
       name: "Simulátor arytmií a ECG Arrhythmia Quiz",
       moodle: "Na cvičení v simulátorech EKG nastavíš různé arytmie a přes Biopac pozoruješ morfologii a rytmus. Pak vyplníš ECG Arrhythmia Quiz.",
@@ -86,6 +91,10 @@ export default {
       { do: "Scroll to the <b>Arrhythmia origin detective</b> card. For the unknown strip answer the three questions (own P before every QRS, QRS width, timing), press <b>Check the signs</b> and only then pick the rhythm. Play at least five strips.",
         answer: "The three questions lead you from physiology to the name: if a QRS has no P of its own, the impulse started below the atria; a wide QRS means spread through muscle (ventricle, bundle branch block, pre-excitation); a full pause means the SA node was not reset, an incomplete one that it was, and a pause without an early beat is a dropout (SA or AV block). Once the signs fit, naming the rhythm is usually just the last step." },
     ],
+    sim: {
+      do: "Open the <b>PVC</b> scenario in 3D, play it and watch on the Heart tab where the ectopic beat spreads from. Then switch to <b>12 leads</b>. Why is its QRS wide?",
+      answer: "The ectopic beat starts in a focus in the ventricular wall and spreads slowly through working muscle, not through the fast Purkinje fibres. The QRS is about 140 ms (above 120 ms) and has no preceding P wave. The pause after it is compensatory: 484 + 1184 ms = two sinus cycles (2 × 834 ms).",
+    },
     lab: {
       name: "Arrhythmia simulator and ECG Arrhythmia Quiz",
       moodle: "In the seminar you set different arrhythmias in the ECG simulators and observe the morphology and rhythm through Biopac. Then you complete the ECG Arrhythmia Quiz.",

@@ -1,6 +1,7 @@
 export default {
   topics: [1, 2, 3],
   chapter: 1,
+  sim: { scenario: "sinus", tab: "hemo" },
   cs: {
     summary: "Čtyřdutinová pumpa: cesta krve, chlopně v cyklu, stěna srdce a koronárie jako „hardware“, který EKG čte.",
     why: "Tohle je začátek celého řetězce srdce → akční potenciál → svody → snímání → filtrace → detekce R → HRV → arytmie. Elektrický signál vzniká v konkrétních strukturách, takže chlopně, stěna, koronárie a převodní systém se později mapují na nálezy na EKG (ischemie, blokády).",
@@ -33,6 +34,10 @@ export default {
       { do: "V kartě <b>Poslech a věnčité tepny</b> klikni na <b>A</b> a pak na <b>M</b> a porovnej poslechové místo se šedým kolečkem chlopně. Pak přepni na <b>Povodí koronárií</b>, vyber <b>ACD</b> a přepni zásobení na <b>levotypové</b>.",
         answer: "Aortální chlopeň leží skoro uprostřed za sternem, ale poslouchá se ve 2. mezižebří vpravo, protože zvuk se nese po proudu krve vzestupnou aortou. Mitrální se poslouchá na hrotu (5. mezižebří v medioklavikulární čáře). ACD při pravotypovém zásobení vyživuje pravou komoru, spodní stěnu a zadní třetinu septa (svody II, III, aVF) a obvykle i AV uzel. Při levotypovém zásobení tuto oblast přebírá RC a ACD zbude hlavně pravá komora." },
     ],
+    sim: {
+      do: "Otevři ve 3D záložku <b>Oběh</b> se sinusovým rytmem a přehraj cyklus. Sleduj panel „Srdeční cyklus · chlopně a objemy“ a bod na PV smyčce levé komory. Kdy se otevře aortální chlopeň a kolik krve komora vypudí?",
+      answer: "Na začátku stahu jsou všechny chlopně zavřené a tlak roste při stálém objemu (svislá hrana smyčky, izovolumická kontrakce). Aortální chlopeň se otevře, až tlak v levé komoře přeroste tlak v aortě (asi 80 mmHg). Objem pak klesne asi ze 123 na 50 ml, ejekční frakce je asi 59 %. Následuje izovolumická relaxace a po otevření mitrální chlopně plnění.",
+    },
     lab: {
       name: "Anatomie srdce: pitva modelu a 3D model",
       moodle: "Na cvičení s vyučujícím rozeberete model srdce. Zevně najdeš apex, bázi, sulci, koronární cévy a velké cévy, uvnitř síně, komory, septum, pectinate muscles, trabeculae carneae, papilární svaly a chordae tendineae. Odliší se AV a semilunární chlopně. Ve 3D modelu v mobilu projdeš oddíly, chlopně, žilní návrat a převodní systém, izoluješ koronární řečiště a sleduješ animaci chlopní v cyklu. Součástí jsou kvízy s anglickými a latinskými názvy.",
@@ -86,6 +91,10 @@ export default {
       { do: "In the <b>Auscultation and coronary arteries</b> card click <b>A</b> and then <b>M</b> and compare the auscultation site with the grey circle of the valve. Then switch to <b>Coronary territories</b>, choose <b>RCA</b> and switch the dominance to <b>left-dominant</b>.",
         answer: "The aortic valve lies almost in the middle behind the sternum, but it is auscultated in the 2nd intercostal space on the right because sound travels downstream along the ascending aorta. The mitral valve is auscultated at the apex (5th intercostal space on the midclavicular line). In right dominance the RCA supplies the right ventricle, the inferior wall and the posterior third of the septum (leads II, III, aVF) and usually the AV node. In left dominance the LCx takes over this area and the RCA is left mainly with the right ventricle." },
     ],
+    sim: {
+      do: "Open the <b>Flow</b> tab in 3D with sinus rhythm and play the cycle. Watch the “Cardiac cycle · valves and volumes” panel and the point on the left-ventricle PV loop. When does the aortic valve open, and how much blood does the ventricle eject?",
+      answer: "At the start of contraction all valves are closed and pressure rises at constant volume (the vertical edge of the loop, isovolumic contraction). The aortic valve opens only when left-ventricular pressure exceeds aortic pressure (about 80 mmHg). Volume then falls from about 123 to 50 mL, an ejection fraction of about 59 %. Isovolumic relaxation follows, and filling starts when the mitral valve opens.",
+    },
     lab: {
       name: "Heart anatomy: model dissection and 3D model",
       moodle: "In the seminar you dissect a heart model with the teacher. Externally you find the apex, base, sulci, coronary vessels and great vessels; internally the atria, ventricles, septum, pectinate muscles, trabeculae carneae, papillary muscles and chordae tendineae. AV and semilunar valves are distinguished. In the 3D model on your phone you go through the chambers, valves, venous return and conduction system, isolate the coronary bed and watch the valve animation through the cycle. Quizzes with English and Latin names are included.",

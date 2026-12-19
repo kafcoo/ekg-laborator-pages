@@ -1,6 +1,7 @@
 export default {
   topics: [4],
   chapter: 4,
+  sim: { scenario: "mobitz2", tab: "heart" },
   cs: {
     summary: "Kudy vzruch prochází srdcem, proč se zdrží v AV uzlu a jak z toho vznikne P, PQ, QRS a T.",
     why: "Anatomie ukázala pumpu, převodní systém je její „elektroinstalace“. Pořadí aktivace, které tu uvidíš, je přesně to, co později čteme v každém svodu EKG a co se mění u blokád a extrasystol.",
@@ -30,6 +31,10 @@ export default {
       { do: "Na grafu svodu II klikni dvakrát a změř interval PQ a šířku QRS.",
         answer: "PQ zhruba 160 ms (norma 120–200 ms) a QRS zhruba 90 ms (norma pod 120 ms). Široký QRS by znamenal, že komory se aktivují pomalou cestou svalovinou, ne Purkyňovými vlákny." },
     ],
+    sim: {
+      do: "Otevři ve 3D scénář <b>Mobitz II</b> a přehraj ho rychlostí 0,25×. Sleduj síně, komory a svod II. Co se stane s každou třetí vlnou P?",
+      answer: "Síně se aktivují pravidelně, ale každý třetí vzruch na komory nepřejde: komory se nerozsvítí, QRS chybí a v záložce Oběh chybí i vypuzení krve. PQ převedených stahů zůstává stále stejné (160 ms). Tím se Mobitz II liší od Wenckebacha, kde se PQ před výpadkem postupně prodlužuje.",
+    },
     lab: {
       name: "Anatomie a převodní systém",
       moodle: "Na cvičení se srdce prochází na rozebíratelném modelu a ve 3D modelu, včetně dráhy SA uzel → AV uzel → Hisův svazek → raménka → Purkyňova vlákna. Navazuje na to cvičení se simulátorem arytmií.",
@@ -80,6 +85,10 @@ export default {
       { do: "Click twice on the lead II chart to measure the PR interval and the QRS width.",
         answer: "PR about 160 ms (normal 120–200 ms) and QRS about 90 ms (normal under 120 ms). A wide QRS would mean the ventricles are activated slowly through muscle instead of the Purkinje fibres." },
     ],
+    sim: {
+      do: "Open the <b>Mobitz II</b> scenario in 3D and play it at 0.25×. Watch the atria, the ventricles and lead II. What happens to every third P wave?",
+      answer: "The atria are activated regularly, but every third impulse does not reach the ventricles: they do not light up, the QRS is missing, and the Flow tab shows no ejection either. The PR interval of conducted beats stays the same (160 ms). This is what separates Mobitz II from Wenckebach, where PR lengthens step by step before the dropped beat.",
+    },
     lab: {
       name: "Anatomy and conduction system",
       moodle: "In the seminar the heart is explored on a dissectable model and a 3D model, including the path SA node → AV node → bundle of His → bundle branches → Purkinje fibres. The arrhythmia-simulator seminar builds on this.",

@@ -19,6 +19,7 @@ import { startPage } from "./study/start.js";
 import { mountSampling } from "./labs/sampling.js";
 import { mountChestMap } from "./labs/chest-map.js";
 import { practiceTests } from "./study/practice.js";
+import { atlasToSim, simLink } from "./sim/links.js";
 
 const $ = id => document.getElementById(id);
 const view = $("view");
@@ -75,12 +76,12 @@ const pages = {
   hra: [t("Hra EKG Surfers"), "▶", t("Uteč policajtovi a Mitral Wolfovi a odpovídej na otázky ze všech lekcí. Ovládání: šipky a mezerník, na mobilu swipe."), gamePage],
 };
 
-function simulator(target, route) {
+function simulator(target, route, view) {
   const life = new AbortController();
   const fail = tr("Model se nepodařilo načíst. Otevři 2D mapu.","Model unavailable. Open the 2D map.");
   target.innerHTML = '<div id="sim"><p role="status">'+tr("Načítám CT síť…","Loading CT mesh…")+'</p></div>';
   import("./sim/ui.js").then(({mount})=>{
-    if (!life.signal.aborted) return mount(target.firstChild,route,life.signal);
+    if (!life.signal.aborted) return mount(target.firstChild,route,life.signal,view);
   }).catch(error=>{
     if(life.signal.aborted)return;
     life.abort();
@@ -288,7 +289,7 @@ function rhythmAtlas(target) {
       <label for="compare-case">Druhý rytmus<select id="compare-case">${options}</select></label>
     </div>
     <div class="controls">${option("reveal", t("Zobrazit vysvětlení"))}
-    ${option("swap-rhythms", t("Prohodit rytmy"))}${option("ladder-toggle", t("Otevřít žebříček"))}${option("ladder-draw-jump", tr("Nakresli si sám ↓","Draw your own ↓"))}</div>
+    ${option("swap-rhythms", t("Prohodit rytmy"))}${option("ladder-toggle", t("Otevřít žebříček"))}${option("ladder-draw-jump", tr("Nakresli si sám ↓","Draw your own ↓"))}<a class="action" id="atlas-3d" href="#simulator">${tr("Tento rytmus ve 3D","This rhythm in 3D")} →</a></div>
     <p class="muted" id="atlas-origin"></p><div id="strips" class="stack"></div></section>
     <section class="card" id="rhythm-explanation" hidden></section>
     <section class="card" id="ladder-panel" hidden><h2>Žebříčkový diagram</h2><p id="ladder-rhythm" class="muted"></p>
@@ -303,6 +304,10 @@ function rhythmAtlas(target) {
   function drawPair() {
     clearPlots();
     renderAtlasPair(target, $("case").value, $("compare-case").value, revealed);
+    // Offer the 3D lab only for rhythms its model can show, and not while guessing.
+    const sim = atlasToSim[$("case").value];
+    $("atlas-3d").hidden = !sim || guessing;
+    if (sim) $("atlas-3d").href = simLink(sim, "ecg");
     detective?.redraw();
     $("reveal").textContent = revealed ? t("Skrýt vysvětlení") : t("Zobrazit vysvětlení");
   }
@@ -313,7 +318,7 @@ function rhythmAtlas(target) {
   blind.onclick = () => {
     guessing = !guessing;
     blind.textContent = guessing ? tr("Odkrýt názvy","Reveal names") : tr("Hádat rytmus","Guess the rhythm");
-    for (const el of target.querySelectorAll(".atlas-selectors,#swap-rhythms,#ladder-toggle,#ladder-draw-jump,#reveal")) el.hidden = guessing;
+    for (const el of target.querySelectorAll(".atlas-selectors,#swap-rhythms,#ladder-toggle,#ladder-draw-jump,#reveal,#atlas-3d")) el.hidden = guessing;
     if (guessing) {
       revealed = ladderOn = false;
       const keys = Object.keys(atlas).filter(k=>k!=="sinus");

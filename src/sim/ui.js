@@ -10,6 +10,7 @@ import { mountCohort } from "./cohort.js";
 import { attachReference } from "./reference.js";
 import { mountInspector } from "./inspect.js";
 import { language } from "../shared/i18n.js";
+import { simSlugs, simTabs, advancedTabs } from "./links.js";
 import {
   defaults,
   preset,
@@ -247,6 +248,8 @@ const tabs = {
   library: tr("Knihovna", "Library"),
 };
 const separateTabs = new Set(["volume", "loop", "ptb", "ct"]);
+const tabButton = ([k, v]) =>
+  `<button id="s-tab${k}" aria-controls="s-${separateTabs.has(k) ? k : "board"}">${v}</button>`;
 const layerNames = {
   activity: tr("Aktivace", "Activation"),
   wires: tr("Dráhy", "Pathways"),
@@ -281,7 +284,7 @@ function withExperiments(state) {
   return state;
 }
 const round = (t) => 2 * Math.round(t / 2);
-export async function mount(root, route, signal) {
+export async function mount(root, route, signal, view) {
   const $ = (k) => root.querySelector("#s-" + k);
   const model = await geometry(signal);
   if (signal.aborted) return;
@@ -307,6 +310,13 @@ export async function mount(root, route, signal) {
     } catch {
       badLink = true;
     }
+  else if (simSlugs.includes(route)) {
+    // A readable scenario link from the guide (#simulator/rbbb/ecg). Like a
+    // shared link, it must not overwrite the autosave until the user edits.
+    state = initial();
+    state.logs[0][0].c = { ...defaults, ...preset[simSlugs.indexOf(route)] };
+    linkHold = { json: JSON.stringify(state.logs), prev: prevSaved };
+  }
   if (signal.aborted) return;
   const o = {
     tab: "heart",
@@ -339,8 +349,26 @@ export async function mount(root, route, signal) {
   root.innerHTML = `
  <div class="sHead"><div><small>KCL TORSO 3　/　CT</small><h1>${lab}</h1></div><div><span class="sBadge">${tr("Experimentální model", "Experimental model")}</span><div id="s-status" role="status"></div></div></div>
  <div class="sTabs" role="group" aria-label="${tr("Pohledy simulátoru", "Simulator views")}">${Object.entries(tabs)
-   .map(([k, v]) => `<button id="s-tab${k}" aria-controls="s-${separateTabs.has(k) ? k : "board"}">${v}</button>`)
-   .join("")}</div>
+   .filter(([k]) => !advancedTabs.has(k))
+   .map(tabButton)
+   .join("")}<button id="s-more" class="sMore" aria-expanded="false" aria-controls="s-advTabs">${tr("Pro pokročilé", "Advanced")} ▾</button><button id="s-startShow" class="sMore" aria-controls="s-start" hidden>${tr("Začni tady", "Start here")}</button>
+ <span id="s-advTabs" class="sAdvTabs" role="group" aria-label="${tr("Pokročilé pohledy", "Advanced views")}" hidden><small>${tr("Nad rámec přednášek, pro zvídavé:", "Beyond the lectures, for the curious:")}</small>${Object.entries(tabs)
+   .filter(([k]) => advancedTabs.has(k))
+   .map(tabButton)
+   .join("")}</span></div>
+ <section id="s-start" class="sStart" aria-labelledby="s-startTitle">
+ <div class="sStrip"><h2 id="s-startTitle">${tr("Začni tady", "Start here")}</h2><button id="s-startHide">${tr("Skrýt", "Hide")}</button></div>
+ <p>${tr("Co se tu naučíš: jak šíření vzruchu srdcem vytváří 12 svodů EKG a co se na nich změní, když se vedení někde zablokuje. Ve 2D jednotkách jsi viděl každou část zvlášť, tady běží srdce, svody i oběh ve stejném okamžiku.", "What you will learn here: how the impulse spreading through the heart creates the 12-lead ECG, and what changes when conduction is blocked somewhere. The 2D units showed each part separately; here the heart, the leads and the circulation run at the same moment.")}</p>
+ <ol>
+ <li><button data-start="sinus">1 · Sinus</button> ${tr("V panelu Scénář (vpravo, na mobilu pod scénou) nastav sinusový rytmus tlačítkem <b>Sinus</b>.", "In the Scenario panel (on the right, below the scene on a phone), set sinus rhythm with the <b>Sinus</b> button.")}
+ <details><summary>${tr("Co bys měl vidět", "What you should see")}</summary><p>${tr("Pravidelný rytmus 72/min. V panelu Scénář jsou pod popisem „Dílčí testy předvolby“: P kladná ve II, P → V 160 ms, QRS asi 84 ms.", "A regular rhythm at 72/min. Below the description in the Scenario panel, “Preset checks” show a positive P in II, P → V 160 ms and QRS about 84 ms.")}</p></details></li>
+ <li><button data-start="play">2 · ▶ ${tr("Přehrát", "Play")}</button> ${tr("Přehraj cyklus tlačítkem <b>▶</b> (rychlost 0,25×) a sleduj, jak barva aktivace postupuje ze síní na komory. Kurzor v EKG běží ve stejném čase.", "Play the cycle with <b>▶</b> (speed 0.25×) and watch the activation colour move from the atria to the ventricles. The ECG cursor runs at the same time.")}
+ <details><summary>${tr("Co bys měl vidět", "What you should see")}</summary><p>${tr("Vlna P vzniká, když se barví síně. Pak se aktivace na chvíli zastaví v AV uzlu (rovný úsek PQ) a QRS se objeví, až se rozsvítí komory. Vlna T přijde při repolarizaci komor.", "The P wave appears as the atria light up. Activation then pauses in the AV node (the flat PR segment), and the QRS appears when the ventricles light up. The T wave comes with ventricular repolarisation.")}</p></details></li>
+ <li><button data-start="rbbb">3 · RBBB</button> ${tr("Přepni na blok pravého raménka (tlačítko <b>RBBB</b>), otevři záložku <b>12 svodů</b> a porovnej svod V1 se sinusem.", "Switch to right bundle branch block (the <b>RBBB</b> button), open the <b>12 leads</b> tab and compare lead V1 with sinus rhythm.")}
+ <details><summary>${tr("Co bys měl vidět", "What you should see")}</summary><p>${tr("Pravá komora se aktivuje pozdě, pomalu svalovinou zleva. QRS se rozšíří asi na 136 ms (v sinu 84 ms), konec QRS je ve V1 kladný a v I a V6 záporný. To je široké S v laterálních svodech, které znáš z atlasu arytmií.", "The right ventricle is activated late, slowly through the muscle from the left. The QRS widens to about 136 ms (84 ms in sinus rhythm); its end is positive in V1 and negative in I and V6, the broad lateral S wave you know from the arrhythmia atlas.")}</p></details></li>
+ </ol>
+ <p class="sStartMore">${tr("Další úkoly „Ve 3D“ najdeš v jednotkách Anatomie a oběh, Převodní systém, Svody a elektrická osa a Arytmie. Expertní režim a záložky pro pokročilé nejsou ke zkoušce potřeba.", "More “In 3D” tasks are in the units Anatomy and circulation, Conduction system, Leads and electrical axis, and Arrhythmias. Expert mode and the advanced tabs are not needed for the exam.")} <a href="#start">← ${tr("Zpět do průvodce", "Back to the guide")}</a></p>
+ </section>
  <div id="s-warn" role="alert"></div>
  <section id="s-volume" aria-labelledby="s-tabvolume" class="dvLab" hidden></section>
  <section id="s-ct" aria-labelledby="s-tabct" class="dvLab" hidden></section>
@@ -1188,6 +1216,7 @@ export async function mount(root, route, signal) {
       $("pads").open = priorPanels.pads;
       $("layers").open = priorPanels.layers;
     }
+    if (advancedTabs.has(k)) showAdvanced(true);
     o.tab = k;
     o.torso = k === "torso";
     root.dataset.tab = k;
@@ -1249,6 +1278,60 @@ export async function mount(root, route, signal) {
     dirty = true;
   }
   for (const k of Object.keys(tabs)) $("tab" + k).onclick = () => tab(k);
+  // Newcomer layout: "Start here" steps and the advanced tabs behind one button.
+  const remember = (key, value) => {
+    try {
+      localStorage.setItem(key, value);
+    } catch {}
+  };
+  const recall = (key) => {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  };
+  function showAdvanced(on) {
+    $("advTabs").hidden = !on;
+    $("more").setAttribute("aria-expanded", String(on));
+  }
+  $("more").onclick = () => {
+    const on = $("advTabs").hidden;
+    showAdvanced(on);
+    remember("dvk-sim-advanced", on ? "1" : "0");
+    if (!on && advancedTabs.has(o.tab)) tab("heart");
+  };
+  function showStart(on) {
+    $("start").hidden = !on;
+    $("startShow").hidden = on;
+  }
+  $("startHide").onclick = () => {
+    showStart(false);
+    remember("dvk-sim-start", "hidden");
+    $("startShow").focus();
+  };
+  $("startShow").onclick = () => {
+    showStart(true);
+    remember("dvk-sim-start", "shown");
+    $("startHide").focus();
+  };
+  for (const b of $("start").querySelectorAll("[data-start]"))
+    b.onclick = () => {
+      const step = b.dataset.start;
+      if (step !== "play") {
+        // A fresh run, as when a link opens, so the preset checks apply. Never
+        // discard a B branch here: with two runs only the scenario changes.
+        stop();
+        if (state.logs.length === 1) open(initial());
+        setCase(step === "sinus" ? 0 : 7);
+        tab(step === "sinus" ? "heart" : "ecg");
+      } else {
+        if (separateTabs.has(o.tab) || o.tab === "library") tab("heart");
+        if (!playing) $("play").click();
+      }
+    };
+  showAdvanced(recall("dvk-sim-advanced") === "1");
+  showStart(recall("dvk-sim-start") !== "hidden");
   function arrange() {
     for (const k of [...Object.keys(layerNames), "bspm", "extended"])
       o[k] = $(k).checked;
@@ -1913,7 +1996,13 @@ export async function mount(root, route, signal) {
     );
   arrange();
   if (o.cut !== 220) align();
-  tab(state.logs.length === 2 ? "compare" : "heart");
+  tab(
+    simTabs.includes(view) && state.logs.length === 1
+      ? view
+      : state.logs.length === 2
+        ? "compare"
+        : "heart",
+  );
   request();
   raf = requestAnimationFrame(tick);
 }

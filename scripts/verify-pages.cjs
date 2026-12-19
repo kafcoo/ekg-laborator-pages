@@ -66,10 +66,15 @@ async function checkLinks(page, base, routes) {
     const fragment = decodeURIComponent(target.hash.slice(1));
     target.hash = "";
     if (anchor && fragment && [base.pathname, base.pathname + "index.html"].includes(target.pathname)) {
-      const [route, detail] = fragment.split("/");
+      const [route, detail, view] = fragment.split("/");
       assert.ok(routes.includes(route) || await page.evaluate(id => Boolean(document.getElementById(id)), fragment),
         `${page.url()}: unknown destination #${fragment}`);
-      if (detail && detail !== "return") {
+      if (route === "simulator" && detail) {
+        // Scenario links into the 3D lab: #simulator/<scenario>/<tab>.
+        const { simSlugs, simTabs } = await import("../src/sim/links.js");
+        assert.ok(simSlugs.includes(detail), `Unknown 3D scenario in #${fragment}`);
+        assert.ok(!view || simTabs.includes(view), `Unknown 3D tab in #${fragment}`);
+      } else if (detail && detail !== "return") {
         assert.match(detail, /^\d+$/, `Invalid lesson link #${fragment}`);
       }
     }

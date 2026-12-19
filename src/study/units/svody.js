@@ -1,6 +1,7 @@
 export default {
   topics: [6, 7],
   chapter: 6,
+  sim: { scenario: "rbbb", tab: "ecg" },
   cs: {
     summary: "Dvanáct svodů z deseti elektrod jako různé pohledy na jeden elektrický vektor a odhad elektrické osy.",
     why: "Po akčním potenciálu přichází otázka, odkud signál sledujeme. Svod je „úhel pohledu“ na stejný vektor srdce; tomu, co pak snímáme, filtrujeme a detekujeme, rozumíš jen tehdy, když víš, proč QRS vypadá v každém svodu jinak.",
@@ -34,6 +35,10 @@ export default {
       { do: "V kartě <b>Detektiv osy</b> se podívej jen na QRS ve svodech I a aVF, vyber kvadrant a posuvníkem odhadni úhel. Klikni na <b>Vyhodnotit odhad</b> a odehraj aspoň pět stahů. Když si nevíš rady, zapni <b>Ukázat i svod II</b>.",
         answer: "Znaménko QRS v I řekne, jestli osa míří doleva (kladné I), nebo doprava. Znaménko v aVF řekne, jestli míří dolů (kladné aVF), nebo nahoru. Tím máš kvadrant. Úhel upřesníš poměrem výchylek: osa leží blíž ke svodu s větší výchylkou a téměř nulový (bifázický) svod je na ni kolmý. Přesně platí úhel = atan2(aVF, I), stejně jako při odhadu osy z Biopacu." },
     ],
+    sim: {
+      do: "Otevři ve 3D scénář <b>RBBB</b> v záložce 12 svodů a přepínej tlačítky <b>Sinus</b> a <b>RBBB</b>. Jak se změní V1, I a V6? Pak otevři „Proč má svod tuto výchylku?“ a klikni na konec QRS ve V1.",
+      answer: "QRS se rozšíří z 84 na asi 136 ms. Konec QRS je ve V1 kladný (R′) a v I a V6 záporný (široké S). Pravá komora se aktivuje pozdě a její aktivace míří doprava a dopředu, tedy k elektrodě V1 a od svodů I a V6. Panel rozepíše, kterým oddílům srdce výchylka v daném okamžiku patří.",
+    },
     lab: {
       name: "Biopac: EKG a elektrická osa",
       moodle: "Na zařízení Biopac nahraješ EKG vleže, vsedě a vsedě při hlubokém dýchání. Záznamy analyzuješ podle návodu, sepíšeš protokol a ze záznamu odhadneš elektrickou osu ve frontální rovině.",
@@ -88,6 +93,10 @@ export default {
       { do: "In the <b>Axis detective</b> card look only at the QRS in leads I and aVF, choose the quadrant and estimate the angle with the slider. Press <b>Check the estimate</b> and play at least five beats. If you get stuck, tick <b>Also show lead II</b>.",
         answer: "The sign of the QRS in I tells whether the axis points left (positive I) or right. The sign in aVF tells whether it points down (positive aVF) or up. That gives the quadrant. The ratio of the deflections refines the angle: the axis is closer to the lead with the larger deflection, and a nearly zero (biphasic) lead is perpendicular to it. Exactly, angle = atan2(aVF, I), just as when you estimate the axis from the Biopac recording." },
     ],
+    sim: {
+      do: "Open the <b>RBBB</b> scenario in 3D on the 12 leads tab and switch between the <b>Sinus</b> and <b>RBBB</b> buttons. How do V1, I and V6 change? Then open “Why does the lead deflect this way?” and click the end of the QRS in V1.",
+      answer: "The QRS widens from 84 to about 136 ms. Its end is positive in V1 (R′) and negative in I and V6 (broad S). The right ventricle is activated late, and its activation points to the right and forwards, towards electrode V1 and away from leads I and V6. The panel breaks the deflection down by heart chamber at that moment.",
+    },
     lab: {
       name: "Biopac: ECG and electrical axis",
       moodle: "With the Biopac system you record the ECG lying down, sitting, and sitting during deep breathing. You analyse the recordings following the guide, write a protocol, and estimate the electrical axis in the frontal plane from the recording.",

@@ -110,6 +110,7 @@ const fs = require("node:fs");
         assert.match(data.labels.find(s=>s.startsWith("II ·")),/±[3-9]/);
       }
       if(process.env.SHOTS)await el("plot").screenshot({path:path.join(process.env.SHOTS,"wiggers-"+width+".png")});
+      if (await el("tabvolume").isHidden()) await el("more").click();
       await el("tabvolume").click();
       await el("volProtocol").selectOption("pvc");
       await el("volRef").check();

@@ -275,6 +275,7 @@ async function lifecycle(browser, url) {
       await ready(page);
       await get(page, "tabcompare").click();
       await ready(page);
+      if (await get(page, "tabvolume").isHidden()) await get(page, "more").click();
       for (const id of ["tabvolume", "tabct"]) await get(page, id).click();
       await page.evaluate(() => { location.hash = "vedeni"; });
       await get(page, "tabct").waitFor({ state: "detached" });

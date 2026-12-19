@@ -43,6 +43,11 @@ async function audit(browser, lang, width) {
     await page.keyboard.press(key);
   };
   const tab = async (id) => {
+    // Advanced tabs sit behind the "For advanced users" button (phase C5).
+    if (await el("tab" + id).isHidden()) {
+      if (hasTouch) await el("more").tap();
+      else await keyboard("more");
+    }
     if (hasTouch) await el("tab" + id).tap();
     else await keyboard("tab" + id);
     assert.deepEqual(await page.locator(".sTabs [aria-pressed=true]").evaluateAll(
@@ -63,7 +68,9 @@ async function audit(browser, lang, width) {
       ? ["Bradykardie","Tachykardie","Bigeminie","Trigeminie","Flutter síní","Ischemie","Infarktová jizva"]
       : ["Bradycardia","Tachycardia","Bigeminy","Trigeminy","Atrial flutter","Ischaemia","Infarct scar"]);
     assert.match(await el("note").textContent(), lang==="cs"?/Spusť přehrávání/:/Press ▶/);
-    assert.equal(await page.getByRole("group", { name: names.views }).getByRole("button").count(), 11);
+    // Seven basic views and the "For advanced users" button; four more behind it.
+    assert.equal(await page.getByRole("group", { name: names.views }).getByRole("button").count(), 8);
+    assert.equal(await el("start").isVisible(), true);
     assert.equal(await page.getByRole("checkbox", { name: names.expert }).count(), 1);
     assert.equal(await page.getByRole("button", { name: names.play, exact: true }).count(), 1);
     assert.equal(await el("advanced").isHidden(), true);
@@ -307,6 +314,7 @@ async function auditTiming(browser, lang, width) {
     const vInterval = el("cycle").locator(".cy-load").first();
     await vInterval.waitFor();
     assert.match(await vInterval.textContent(), cs ? /Předchozí V–V 834 ms/ : /Preceding V–V 834 ms/);
+    if (await el("tabptb").isHidden()) await el("more").click();
     await el("tabptb").click();
     assert.match(await el("ptb").locator(".ptbTools span").textContent(),
       cs ? /medián odstupu QRS/ : /median QRS spacing/);

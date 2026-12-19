@@ -3,6 +3,7 @@
 import { language } from "../shared/i18n.js";
 import { tr } from "./study.js";
 import { parts, unitOrder, unitText, units } from "./units/index.js";
+import { simLink } from "../sim/links.js";
 
 const list = items => `<ul>${items.map(item => `<li>${item}</li>`).join("")}</ul>`;
 
@@ -44,6 +45,10 @@ export function unitBottom(key, pages) {
   const tasks = text.tasks.map((task, i) => `<li><p>${task.do}</p>
     <details><summary>${tr("Co bys měl vidět", "What you should see")}</summary><p>${task.answer}</p></details></li>`).join("");
   const lab = text.lab;
+  const sim = unit.sim && text.sim ? `<section class="card unit-sim"><h2>${tr("Ve 3D", "In 3D")}</h2>
+      <p>${text.sim.do}</p>
+      <p><a class="action primary" href="${simLink(unit.sim.scenario, unit.sim.tab)}">${tr("Otevřít ve 3D laboratoři", "Open in the 3D lab")} →</a></p>
+      <details><summary>${tr("Co bys měl vidět", "What you should see")}</summary><p>${text.sim.answer}</p></details></section>` : "";
   const links = [
     next ? `<a class="action primary" href="#${next}">${tr("Další jednotka", "Next unit")}: ${pages[next][0]} →</a>`
       : `<a class="action primary" href="#zkouska">${tr("Pokračuj na otázky ke zkoušce", "Continue to the exam questions")} →</a>`,
@@ -52,6 +57,7 @@ export function unitBottom(key, pages) {
   ].join("");
   return `<div class="stack unit-after">
     <section class="card"><h2>${tr("Úkoly v laboratoři", "Tasks in this lab")}</h2><ol class="unit-tasks">${tasks}</ol></section>
+    ${sim}
     <section class="card unit-lab"><h2>${tr("Na cvičení", "In the seminar")}: ${lab.name}</h2>
       <p>${lab.moodle}</p>
       ${lab.notebook ? `<p>${tr("Notebook", "Notebook")}: <code>${lab.notebook}</code></p>` : ""}

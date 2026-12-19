@@ -960,3 +960,78 @@
     overflow-wrap: anywhere;
   }
 }
+/* Newcomer layout (phase C5): "Start here" steps and the advanced tab group. */
+#sim .sMore {
+  border-style: dashed;
+}
+.sAdvTabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+}
+.sAdvTabs small {
+  color: var(--muted);
+}
+.sStart {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  background: var(--accent-surface);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+}
+.sStart h2 {
+  font-size: 17px;
+  margin: 0;
+}
+.sStart p {
+  margin: 6px 0;
+}
+.sStart ol {
+  margin: 8px 0;
+  padding-left: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  font-size: 13px;
+}
+@container (max-width: 760px) {
+  .sStart ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.sStart li {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.sStart li button {
+  display: block;
+  font-weight: 650;
+  margin-bottom: 4px;
+}
+#sim .sStart details {
+  border: 0;
+  padding: 0;
+  background: none;
+  margin-top: 4px;
+}
+.sStart summary {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 650;
+}
+.sStart details p {
+  margin: 4px 0 0;
+}
+.sStartMore {
+  font-size: 13px;
+  color: var(--muted);
+}
+@media print {
+  .sStart {
+    display: none;
+  }
+}
