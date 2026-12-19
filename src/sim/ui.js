@@ -203,8 +203,8 @@ function avTiming(c) {
   }
   if (c.avMode === 3)
     return tr(
-      `AV blokáda III. stupně má nezávislý komorový únikový rytmus s periodou ${escapePeriod} ms. `,
-      `Third-degree AV block has an independent ventricular escape rhythm with a ${escapePeriod} ms period. `,
+      `AV blokáda III. stupně má nezávislý náhradní rytmus z AV junkce (úzký QRS) s periodou ${escapePeriod} ms (asi ${Math.round(60000 / escapePeriod)}/min). `,
+      `Third-degree AV block has an independent junctional escape rhythm (narrow QRS) with a ${escapePeriod} ms period (about ${Math.round(60000 / escapePeriod)}/min). `,
     ) + saved;
   if (c.rh >= 3)
     return tr(
@@ -337,7 +337,7 @@ export async function mount(root, route, signal) {
   };
   const lab = tr("Elektrofyziologie", "Electrophysiology");
   root.innerHTML = `
- <div class="sHead"><div><small>KCL TORSO 03　/　CT</small><h1>${lab}</h1></div><div><span class="sBadge">${tr("Experimentální model", "Experimental model")}</span><div id="s-status" role="status"></div></div></div>
+ <div class="sHead"><div><small>KCL TORSO 3　/　CT</small><h1>${lab}</h1></div><div><span class="sBadge">${tr("Experimentální model", "Experimental model")}</span><div id="s-status" role="status"></div></div></div>
  <div class="sTabs" role="group" aria-label="${tr("Pohledy simulátoru", "Simulator views")}">${Object.entries(tabs)
    .map(([k, v]) => `<button id="s-tab${k}" aria-controls="s-${separateTabs.has(k) ? k : "board"}">${v}</button>`)
    .join("")}</div>
@@ -394,6 +394,7 @@ export async function mount(root, route, signal) {
  <canvas id="s-plot" role="img" aria-label="${tr("EKG", "ECG")}" aria-describedby="s-scale s-window"></canvas>
  <div class="sStrip"><span id="s-scale"></span><span id="s-window"></span></div>
  <div id="s-metrics" hidden></div>
+ <small id="s-hemoNote" hidden>${tr("PV smyčky: vodorovně objem V [ml], svisle tlak P [mmHg]. Tlaková osa pravé komory má jiné měřítko než osa levé komory.", "PV loops: volume V [mL] across, pressure P [mmHg] up. The right-ventricle pressure axis has a different scale from the left-ventricle axis.")}</small>
  <details id="s-cyclePanel" hidden open><summary>${tr("Srdeční cyklus · chlopně a objemy", "Cardiac cycle · valves and volumes")}</summary><div id="s-cycle"></div></details>
  <div class="sStrip sActions"><span id="s-timeLabel"></span><div><button id="s-shot">↓ PNG</button> <button id="s-print">PDF / ${tr("Tisk", "Print")}</button></div></div>
  <div id="s-files" hidden>
@@ -410,7 +411,7 @@ export async function mount(root, route, signal) {
  <div class="sBlock"><div class="sStrip"><b>${tr("Scénář", "Scenario")}</b><button id="s-reset">${tr("Nový pokus", "New run")}</button></div>
  <select id="s-case" aria-label="${tr("Scénář", "Scenario")}">${opts(scenarioNames)}<option value="-1">${tr("Vlastní", "Custom")}</option></select>
  <div class="sStrip"><button id="s-sinus">Sinus</button><button id="s-block">RBBB</button><button id="s-fork">＋ B</button></div>
- <label>${tr("Přenos na elektrody", "Electrode field")} <select id="s-projection"><option value="0">${tr("Výchozí", "Baseline")}</option><option value="1">${tr("Experimentální · B", "Experimental · B")}</option><option value="2">${tr("Boční svody · C", "Lateral leads · C")}</option></select></label>
+ <label>${tr("Přenos na elektrody", "Electrode field")} <select id="s-projection"><option value="0">${tr("Výchozí", "Baseline")}</option><option value="1">${tr("Upravený vpředu", "Adjusted anteriorly")}</option><option value="2">${tr("Upravený i po straně", "Adjusted anteriorly and laterally")}</option></select></label>
  <label id="s-diseaseOpt" hidden><input type="checkbox" id="s-diseaseMap"> ${tr("Mapa změn svaloviny", "Myocardial changes")}</label>
  <small id="s-diseaseLegend" hidden></small>
  <p id="s-note"></p><p id="s-proof"></p>
@@ -1231,7 +1232,7 @@ export async function mount(root, route, signal) {
       request();
       write();
     }
-    $("cyclePanel").hidden = $("metrics").hidden = k !== "hemo";
+    $("cyclePanel").hidden = $("metrics").hidden = $("hemoNote").hidden = k !== "hemo";
     $("paperBar").hidden = k === "hemo" || k === "vector";
     $("cohort").hidden =
       $("reference").hidden =
@@ -1566,7 +1567,7 @@ export async function mount(root, route, signal) {
     return (
       (scenarioNames[getPreset(config)] || tr("Vlastní", "Custom")) +
       (config.projection
-        ? tr(" · pole ", " · field ") + "ABC"[config.projection]
+        ? " · " + [tr("přenos upravený vpředu", "anteriorly adjusted transfer"), tr("přenos upravený i po straně", "anteriorly and laterally adjusted transfer")][config.projection - 1]
         : "")
     );
   }
@@ -1873,8 +1874,7 @@ export async function mount(root, route, signal) {
                 " ml · EF " +
                 cycle.ef.toFixed(1) +
                 " % · CO " +
-                cycle.co.toFixed(1) +
-                " l/min"
+                (cycle.co == null ? "—" : cycle.co.toFixed(1) + " l/min")
               : "";
           return (
             (b ? "B" : "A") +
@@ -1906,8 +1906,8 @@ export async function mount(root, route, signal) {
     warn(
       prevSaved
         ? tr(
-            "Otevřeno z odkazu. Tvoje předchozí práce zůstává uložená a vrátí se po opuštění stránky. Pokud nastavení z odkazu upravíš, předchozí práce se zálohuje pod klíčem „@last-before-link“.",
-            "Opened from a link. Your previous work stays saved and returns when you leave this page. If you edit the linked settings, the previous work is backed up under the key “@last-before-link”.",
+            "Otevřeno z odkazu. Tvoje předchozí práce zůstává uložená a vrátí se po opuštění stránky. Pokud nastavení z odkazu upravíš, předchozí práce se zálohuje jako „poslední práce před otevřením odkazu“.",
+            "Opened from a link. Your previous work stays saved and returns when you leave this page. If you edit the linked settings, the previous work is backed up as “last work before opening the link”.",
           )
         : tr("Otevřeno z odkazu.", "Opened from a link."),
     );

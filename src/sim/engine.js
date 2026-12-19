@@ -230,7 +230,7 @@ export function run(
           kind === "vt"
             ? vtPeriod
             : c.avMode === 3
-              ? 1560
+              ? escapePeriod
               : c.rh === 2
                 ? 400
                 : c.rh === 1

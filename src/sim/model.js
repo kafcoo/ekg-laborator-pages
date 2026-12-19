@@ -201,7 +201,8 @@ export function conflictReason(c) {
   return null;
 }
 export const sinusPeriod = (c) => Math.ceil(60000 / c.hr / step) * step;
-export const escapePeriod = 1560;
+// Junctional escape rhythm of complete AV block: 40–60/min, narrow QRS (lecture 01, slide 47).
+export const escapePeriod = 1350;
 export const vtPeriod = 340;
 export function timingCautions(c) {
   const cautions = [];
@@ -231,14 +232,18 @@ export function delay(t, x, y, z, c, kind, travel = 0, septum = 0) {
   const localShift = activationShiftAt(t, x, y, z, c);
   if (kind === "pvc" || kind === "vt") {
     const [ox, oy, oz] = c.origin ?? [c.focus ? 44 : -19, -22, 18];
-    return 6 + Math.hypot(x - ox, y - oy, z - oz) * 1.34 + localShift;
+    // A ventricular extrasystole spreads cell to cell from its focus, slower
+    // than the Purkinje-driven sinus beat, so its QRS is wider than 120 ms.
+    return 6 + Math.hypot(x - ox, y - oy, z - oz) * (kind === "pvc" ? 1.7 : 1.34) + localShift;
   }
   const d = rv ? rightDelay(c) : leftDelay(c);
   const span = rv
     ? clamp((22 - x + z * 0.45 + 0.45 * (y + 35)) / 98)
     : clamp((x - 2 + 0.32 * (y + 28)) / 73);
+  // Fascicular block adds a regional delay: 20 ms keeps the anterior block below
+  // 120 ms (Surawicz 2009), 35 ms for the posterior one.
   const fasc =
-    !rv && ((c.fasc === 1 && y > 0) || (c.fasc === 2 && y <= 0)) ? 35 : 0;
+    !rv && ((c.fasc === 1 && y > 0) || (c.fasc === 2 && y <= 0)) ? (c.fasc === 1 ? 20 : 35) : 0;
   const blocked = 1 - (rv ? c.r : c.l) / 100;
   const path = travel * (1 - blocked) + septum * blocked;
   const normal = (rv ? 8 : 0) + (0.65 * span + 0.35 * path) * (rv ? 64 : 77);
@@ -304,13 +309,17 @@ function source(s, c, kind) {
   else v = [1.24, -0.98, 0.49];
 
   if (!at && c.fasc) v[1] += c.fasc === 1 ? 1.32 : -0.8;
+  // LPFB: the lateral (leftward) component weakens as well, so the frontal axis
+  // reaches the right axis range (+90° to +180°, Surawicz 2009), not just its border.
+  if (!at && c.fasc === 2) v[0] -= 0.6;
 
   const affected = diseaseAt(t, x, y, z, c);
   const mass = hypertrophyAt(t, x, y, z, c);
-  // The added RV free-wall sources shift the regional moment right and anterior.
+  // The added RV free-wall sources shift the regional moment right and anterior,
+  // enough for a dominant R in V1 and a right axis (Hancock 2009).
   if (rv && mass > 0) {
-    v[0] -= 0.45 * mass;
-    v[2] += 0.53 * mass;
+    v[0] -= 1.7 * mass;
+    v[2] += 2.0 * mass;
   }
   const baseGain = (w * (at ? 0.115 : rv ? 0.58 : 2.55) * 100) / c.sigma;
   const viable = 1 - (c.lesion === 2 ? 1 : 0.12) * affected;

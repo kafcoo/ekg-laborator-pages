@@ -121,8 +121,8 @@ export const evidence = [
       "Follow three beats with increasing conduction delay, then a P wave without a QRS, followed by a new cycle with a shorter delay.",
     ],
     [
-      "Tento vzorec ukazuje klasickou Wenckebachovu periodu.",
-      "This sequence illustrates classic Wenckebach periodicity.",
+      "Tento vzorec ukazuje zjednodušenou Wenckebachovu periodu (stejné přírůstky PR). Klasická perioda má přírůstky postupně menší a RR se před pauzou zkracuje.",
+      "This sequence illustrates a simplified Wenckebach periodicity (equal PR increments). In the classic form the increments shrink and the RR interval shortens before the pause.",
     ],
     [
       "Model opakuje pevný cyklus. Poměr převodu i růst PR mohou v klinickém záznamu kolísat.",
@@ -151,12 +151,12 @@ export const evidence = [
       "Compare two event sequences. P waves run faster and shift position relative to the QRS complexes.",
     ],
     [
-      "Při úplném AV bloku se žádný síňový impulz nepřevede a komory může aktivovat pomalejší únikový rytmus.",
-      "In complete AV block, no atrial impulse conducts, and a slower escape rhythm can activate the ventricles.",
+      "Při úplném AV bloku se žádný síňový impulz nepřevede a komory aktivuje pomalejší náhradní rytmus z AV junkce (úzký QRS) nebo z komory (široký QRS).",
+      "In complete AV block, no atrial impulse conducts, and a slower escape rhythm from the AV junction (narrow QRS) or the ventricle (wide QRS) activates the ventricles.",
     ],
     [
-      "Únik je v modelu pevně načasovaný. Šířka QRS u pacienta závisí také na místě úniku.",
-      "The model uses a fixed escape timing. In patients, QRS width also depends on the escape site.",
+      "Náhradní rytmus z AV junkce (úzký QRS, 40–60/min) je v modelu pevně načasovaný. Únik z komory by měl širší QRS a pomalejší frekvenci (20–40/min), ten model nepopisuje.",
+      "The model uses a fixed junctional escape timing (narrow QRS, 40–60/min). An escape from the ventricle would have a wider QRS and a slower rate (20–40/min), which the model does not represent.",
     ],
   ),
   card(
@@ -170,8 +170,8 @@ export const evidence = [
       "Complete right bundle branch block in adults widens QRS and typically changes its terminal deflection in V1 and lateral leads.",
     ],
     [
-      "Model zpožďuje aktivaci pravé komory. V poli A se tvar QRS ve V2 liší od malé srovnávací skupiny PTB-XL (4 záznamy).",
-      "The model delays right ventricular activation. In field A, the QRS shape in V2 differs from the small PTB-XL comparison group (4 records).",
+      "Model zpožďuje aktivaci pravé komory. Ve výchozím přenosu se tvar QRS ve V2 liší od malé srovnávací skupiny PTB-XL (4 záznamy).",
+      "The model delays right ventricular activation. In the baseline transfer, the QRS shape in V2 differs from the small PTB-XL comparison group (4 records).",
     ],
   ),
   card(
@@ -185,8 +185,8 @@ export const evidence = [
       "Complete left bundle branch block typically has a wide QRS, predominantly negative in V1, with a broad R in lateral leads.",
     ],
     [
-      "Model zpožďuje aktivaci levé komory. V poli A zůstává Q v I a V6. Ve V1, V5 a V6 má T stejnou polaritu jako hlavní výchylka QRS.",
-      "The model delays left ventricular activation. In field A, Q waves persist in I and V6. In V1, V5 and V6, T has the same polarity as the main QRS deflection.",
+      "Model zpožďuje aktivaci levé komory. Ve výchozím přenosu zůstává Q v I a V6. Ve V1, V5 a V6 má T stejnou polaritu jako hlavní výchylka QRS.",
+      "The model delays left ventricular activation. In the baseline transfer, Q waves persist in I and V6. In V1, V5 and V6, T has the same polarity as the main QRS deflection.",
     ],
   ),
   card(
@@ -200,8 +200,8 @@ export const evidence = [
       "Left anterior fascicular block typically shifts the axis leftward. Limb-lead morphology also matters.",
     ],
     [
-      "Kód přidává regionální zpoždění a mění svislou složku zdrojů. Odhad osy odpovídá očekávanému směru. Šířka naměřená z modelu přesahuje 120 ms.",
-      "The code adds a regional delay and changes the vertical source component. The axis estimate agrees with the expected direction. The measured model width exceeds 120 ms.",
+      "Model přidává regionální zpoždění a mění svislou složku zdrojů. Odhad osy odpovídá očekávanému směru. Šířka naměřená z modelu zůstává pod 120 ms, jak se u blokády fascikulu očekává. Léze a hypertrofie mění jen elektrický obraz, ne stah a oběh.",
+      "The model adds a regional delay and changes the vertical source component. The axis estimate agrees with the expected direction. The measured model width stays below 120 ms, as expected for a fascicular block. Lesions and hypertrophy change only the electrical picture, not contraction or circulation.",
     ],
   ),
   card(
@@ -215,8 +215,8 @@ export const evidence = [
       "Left posterior fascicular block typically produces a rightward axis. Clinical interpretation also considers other causes of right axis deviation.",
     ],
     [
-      "Regionální zpoždění a svislá změna zdrojů zde ilustrují posun. Klinickou hranici osy je třeba posuzovat zvlášť.",
-      "Regional delay and a vertical source adjustment illustrate the shift. The clinical axis threshold is a separate criterion.",
+      "Regionální zpoždění a změna zdrojů (svislé i boční složky) zde ilustrují posun osy doprava, v modelu asi na +117°. Klinickou hranici osy je třeba posuzovat zvlášť. Léze a hypertrofie mění jen elektrický obraz, ne stah a oběh.",
+      "Regional delay and an adjustment of the vertical and lateral source components illustrate the rightward shift, to about +117° in the model. The clinical axis threshold is a separate criterion. Lesions and hypertrophy change only the electrical picture, not contraction or circulation.",
     ],
   ),
   card(
@@ -245,8 +245,8 @@ export const evidence = [
       "A premature ventricular beat usually produces an early, wide QRS without a causal P wave.",
     ],
     [
-      "Model má při zvoleném prahu šířku 118 ms. Předvolba ponechá sinusový rytmus a vynechá odpověď komor na následující P. Ukazuje jeden typ kompenzační pauzy.",
-      "The threshold width is 118 ms. This preset keeps sinus timing but suppresses the ventricular response to the next P, illustrating one type of compensatory pause.",
+      "Model má při zvoleném prahu šířku 140 ms, tedy nad 120 ms jako u komorové extrasystoly. Předvolba ponechá sinusový rytmus a vynechá odpověď komor na následující P. Ukazuje jeden typ kompenzační pauzy.",
+      "The threshold width is 140 ms, above 120 ms as expected for a ventricular extrasystole. This preset keeps sinus timing but suppresses the ventricular response to the next P, illustrating one type of compensatory pause.",
     ],
   ),
   card(
@@ -365,8 +365,8 @@ export const evidence = [
       "Ischemia can alter ST or T. Interpretation depends on the lead, neighboring leads, evolution, and clinical context.",
     ],
     [
-      "V části levé komory je aktivace pomalejší, místní zotavení od aktivace kratší a po QRS vzniká samostatná složka poranění. Časný pokles je ukázkou pro toto nastavení svodů.",
-      "A left ventricular region activates later, recovers sooner after local activation, and contributes a separate post-QRS injury component. The downward deflection illustrates this lead arrangement.",
+      "V části levé komory je aktivace pomalejší, místní zotavení od aktivace kratší a po QRS vzniká samostatná složka poranění. Časný pokles je ukázkou pro toto nastavení svodů. Léze a hypertrofie mění jen elektrický obraz, ne stah a oběh.",
+      "A left ventricular region activates later, recovers sooner after local activation, and contributes a separate post-QRS injury component. The downward deflection illustrates this lead arrangement. Lesions and hypertrophy change only the electrical picture, not contraction or circulation.",
     ],
   ),
   card(
@@ -380,8 +380,8 @@ export const evidence = [
       "A healed infarct scar can affect the ventricular complex and repolarization. Clinical interpretation depends on other findings.",
     ],
     [
-      "Jádro jizvy je elektricky neaktivní. Na přechodu do okolní tkáně jsou zdroje postupně silnější a aktivace i zotavení jsou opožděné.",
-      "The scar core is electrically inactive. Sources gradually gain strength toward the surrounding myocardium, and activation and recovery are delayed in the border zone.",
+      "Jádro jizvy je elektricky neaktivní. Na přechodu do okolní tkáně jsou zdroje postupně silnější a aktivace i zotavení jsou opožděné. Léze a hypertrofie mění jen elektrický obraz, ne stah a oběh. Jizva tedy v modelu „nestahuje méně“.",
+      "The scar core is electrically inactive. Sources gradually gain strength toward the surrounding myocardium, and activation and recovery are delayed in the border zone. Lesions and hypertrophy change only the electrical picture, not contraction or circulation. The scar therefore does not “contract less” in the model.",
     ],
   ),
   card(
@@ -395,8 +395,8 @@ export const evidence = [
       "Left ventricular hypertrophy can increase voltage in some leads and alter repolarization.",
     ],
     [
-      "Model zesiluje zdroje především při volné stěně levé komory a mírně zpožďuje jejich aktivaci. Jde o elektrickou aproximaci při pevné geometrii.",
-      "The model mainly strengthens sources near the LV free wall and slightly delays their activation. It represents the electrical effect on a fixed geometry.",
+      "Model zesiluje zdroje především při volné stěně levé komory a mírně zpožďuje jejich aktivaci. Jde o elektrickou aproximaci při pevné geometrii. Voltáž ve V5 vzroste asi o 60 %; absolutní hodnoty v mV jsou modelové, klinická kritéria v mV (například Sokolow–Lyon) na model nepřenášej. Léze a hypertrofie mění jen elektrický obraz, ne stah a oběh.",
+      "The model mainly strengthens sources near the LV free wall and slightly delays their activation. It represents the electrical effect on a fixed geometry. The V5 voltage rises by about 60 %; the absolute mV values belong to the model, so do not apply clinical mV criteria (such as Sokolow–Lyon) to it. Lesions and hypertrophy change only the electrical picture, not contraction or circulation.",
     ],
   ),
   card(
@@ -410,8 +410,8 @@ export const evidence = [
       "Right ventricular hypertrophy can shift QRS forces rightward and anteriorly, though patterns vary.",
     ],
     [
-      "Model zvýrazňuje pravou přední část volné stěny. Místní síly zesílí a stočí se doprava a dopředu. Jde o elektrickou aproximaci při pevné geometrii.",
-      "The model emphasizes the right anterior free wall. Local electrical forces increase and point more rightward and anteriorly. It represents the electrical effect on a fixed geometry.",
+      "Model zvýrazňuje pravou přední část volné stěny. Místní síly zesílí a stočí se doprava a dopředu, takže R ve V1 převládne nad S a osa se posune doprava. Jde o elektrickou aproximaci při pevné geometrii. Léze a hypertrofie mění jen elektrický obraz, ne stah a oběh.",
+      "The model emphasizes the right anterior free wall. Local electrical forces increase and point more rightward and anteriorly, so R dominates S in V1 and the axis shifts right. It represents the electrical effect on a fixed geometry. Lesions and hypertrophy change only the electrical picture, not contraction or circulation.",
     ],
   ),
 ];

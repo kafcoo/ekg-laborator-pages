@@ -5,11 +5,11 @@ const fs = require("node:fs/promises");
 const http = require("node:http");
 const path = require("node:path");
 const { createInterface } = require("node:readline");
-const { pathToFileURL } = require("node:url");
 const { launchWebKit } = require("./launch-webkit.cjs");
 
 const hour = process.argv.includes("--hour");
-const target = pathToFileURL(path.resolve(process.argv[2] || "DVK-3D.html")).href;
+// Set in main(): the built site (dist/) served over HTTP; the simulator lives at #simulator.
+let target;
 const selector = (id) => "#s-" + id;
 const get = (page, id) => page.locator(selector(id));
 const ready = (page) => page.waitForFunction(() =>
@@ -79,7 +79,7 @@ async function watch(page) {
   });
 }
 async function overlap(page) {
-  await page.goto(target + "?lang=en");
+  await page.goto(target + "?lang=en#simulator");
   await ready(page);
   await get(page, "expert").check();
   await page.evaluate(() => {
@@ -306,6 +306,7 @@ async function main() {
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const url = "http://127.0.0.1:" + server.address().port;
+  target = url + "/";
   let browser;
   try {
     browser = await launchWebKit();

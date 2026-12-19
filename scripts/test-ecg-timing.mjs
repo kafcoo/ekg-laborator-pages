@@ -152,7 +152,8 @@ near(
   localAt(rapid, [native], overlapPoint, 406).age,
   "Previous beat preserved",
 );
-assert(localAt(rapid, [native, early], overlapPoint, 430).age < 2);
+// The slower PVC spread (N8) reaches this point at about 455 ms, not 430 ms.
+assert(localAt(rapid, [native, early], overlapPoint, 456).age < 2);
 
 function verifySignalSum(r, preview, include = () => true) {
   const templates = new Map(

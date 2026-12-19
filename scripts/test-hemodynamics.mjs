@@ -48,7 +48,8 @@ function audit(f, mode, name) {
       close((sum(flow) * step) / 1000, beat.sv, 0.0001);
       assert.equal(Math.max(...flow), beat.peak);
       assert.equal(d[35 + j][(beat.peakTime - f.start) / step], beat.peak);
-      close(beat.co, (beat.sv * 60) / (beat.end - beat.start), 1e-8);
+      // N16: CO is a mean over >= 3 s of consecutive cycles, or null.
+      assert(beat.co === null || (beat.co > 1 && beat.co < 15), "CO " + beat.co);
     }
   }
   samples.push([
@@ -80,6 +81,12 @@ for (let i = 0; i < preset.length; i++) {
   if (i === 6) assert.equal(chamberCycle(frame, 1, 400).reason, "split");
   if (i === 19) assert.equal(chamberCycle(frame, 1, 1200).reason, "noGap");
   if (i === 18) assert.equal(chamberCycle(frame, 0, 1200).status, "vf");
+  if (cases[i] === "Bigeminy" || cases[i] === "PVC") {
+    // N16: uneven rhythms give a mean output below sinus, equal for both ventricles.
+    const [lv, rv] = indexCycles(frame).map((list) => list.filter((x) => x.co != null).at(-1));
+    assert(lv.co > 3 && lv.co < 5.2, cases[i] + " LV CO " + lv.co);
+    close(lv.co, rv.co, 0.5);
+  }
   if (i === 0) {
     const [lv, rv] = indexCycles(frame).map((list) => list[0]);
     assert.deepEqual(lv.boundaries, [190, 228, 524, 612, 1024]);
@@ -88,7 +95,10 @@ for (let i = 0; i < preset.length; i++) {
     close(rv.peak, 374.45, 0.05);
     close(lv.sv, 73.34, 0.05);
     close(lv.ef, 59.4, 0.1);
-    close(lv.co, 5.28, 0.01);
+    close(lv.co, 5.28, 0.01); // window extends forward at the start of a recording
+    const steady = indexCycles(frame).map((list) => list.filter((x) => x.co != null).at(-1));
+    close(steady[0].co, 5.28, 0.01);
+    close(steady[1].co, 5.28, 0.05);
     close(lv.sv, rv.sv, 0.01);
     // No invented cycle when a recorded window ends during ejection.
     for (const end of [248, 524, 614, 1024])

@@ -190,7 +190,7 @@ export function attachReference(root, tr, sources, signal) {
  <div class="refJump"><button data-peak="s">S</button><button data-peak="r">R</button><button data-peak="t">T</button>
  <input aria-label="${tr("Čas od R v ms", "Time from R in ms")}" type="range" min="-240" max="440" step="2" value="256"></div>
  <output></output><div class="refValues"></div><p class="refFinding"></p>
- <p>${tr("Prvních 10 s školního svodu II po horní propusti. Každý tep je zarovnaný na R a přepočtený na R = 1. Porovnáváme mediány v čase, ne absolutní napětí. Korelace r platí pro úsek −80 až +420 ms.", "First 10 s of the high-pass filtered course recording. Each beat is aligned to R and scaled to R = 1. Median shapes omit absolute voltage. Correlation r covers −80 to +420 ms.")}</p>`;
+ <p>${tr("Prvních 10 s svodu II ze záznamu ze cvičení MPC-DVK (Filtrace) po horní propusti. Každý tep je zarovnaný na R a přepočtený na R = 1. Porovnáváme mediány v čase, ne absolutní napětí. Korelace r platí pro úsek −80 až +420 ms.", "First 10 s of lead II from the MPC-DVK seminar recording (Filtering), high-pass filtered. Each beat is aligned to R and scaled to R = 1. Median shapes omit absolute voltage. Correlation r covers −80 to +420 ms.")}</p>`;
       const get = (q) => area.querySelector(q),
         svg = get("svg"),
         slider = get("input");

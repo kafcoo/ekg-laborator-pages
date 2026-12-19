@@ -31,8 +31,8 @@ ${choice("Zp", tr("Plicnice Zc", "Pulmonary Zc"), [0, 10, 20, 30].map(v => [v, v
 ${ms("Delay", tr("Zpoždění stahu", "Mechanical delay"), [28, 0, 50, 80])}
 ${choice(
   "Field",
-  tr("Pole", "Field"),
-  ["A", "B", "C"].map((v, i) => [i, v]),
+  tr("Přenos na elektrody", "Electrode field"),
+  [tr("Základní", "Baseline"), tr("Upravený vpředu", "Adjusted anteriorly"), tr("Upravený i po straně", "Adjusted anteriorly and laterally")].map((v, i) => [i, v]),
 )}
 <label><input id="s-volRef" type="checkbox"> ${tr("Porovnat se sinem", "Compare to sinus")}</label></div>
 <div class="volGrid"><div class="ctView"><div class="volStage"><canvas id="s-volHeart" aria-label="${tr("Aktivace obou komor", "Ventricular activation")}"></canvas></div>
@@ -110,8 +110,6 @@ ${choice(
             "Drag to rotate. Click a ventricle for activation times.",
           )
         : (graph.tags[site] === 34 ? tr("PK", "RV") : tr("LK", "LV")) +
-          " #" +
-          site +
           " · " +
           frame.network.histories[site]
             .map((t) => Math.round(t + avOffset))

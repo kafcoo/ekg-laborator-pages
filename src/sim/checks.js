@@ -25,8 +25,8 @@ export const checks = [
     "Conducted events have a P → V delay of 160 ms. Every third P is blocked, and V–V alternates between 834 and 1668 ms.",
   ],
   [
-    "Síňové události po 834 ms, komorové po 1560 ms. Od poslední P ke druhé, třetí a čtvrté komorové události uplyne 726, 618 a 510 ms.",
-    "Atrial events recur every 834 ms and ventricular events every 1560 ms. The second, third and fourth ventricular events follow the preceding P by 726, 618 and 510 ms.",
+    "Síňové události po 834 ms, komorové po 1350 ms (44/min, náhradní rytmus z AV junkce, úzký QRS asi 84 ms jako v sinu). Od poslední P ke druhé až páté komorové události uplyne 516, 198, 714 a 396 ms.",
+    "Atrial events recur every 834 ms and ventricular events every 1350 ms (44/min, a junctional escape rhythm with a narrow QRS of about 84 ms, as in sinus rhythm). The second to fifth ventricular events follow the preceding P by 516, 198, 714 and 396 ms.",
   ],
   [
     "První komplex má při prahu 0,03 mV šířku 136 ms proti 84 ms v sinu. V koncové části je V1 kladné (vrchol +0,249 mV), I i V6 záporné.",
@@ -37,28 +37,28 @@ export const checks = [
     "The first complex spans 150 ms at the 0.03 mV threshold. Its terminal portion has opposite polarities in V1 (minimum −0.366 mV) and V6 (maximum +0.467 mV).",
   ],
   [
-    "Orientační osa z plochy signálu v I a aVF je −55° proti +68° v sinu. Prahová šířka komplexu je 124 ms.",
-    "The angle estimated from signal areas in I and aVF is −55° versus +68° in sinus rhythm. The complex spans 124 ms at the 0.03 mV threshold.",
+    "Orientační osa z plochy signálu v I a aVF je −55° proti +68° v sinu. Prahová šířka komplexu je 110 ms.",
+    "The angle estimated from signal areas in I and aVF is −55° versus +68° in sinus rhythm. The complex spans 110 ms at the 0.03 mV threshold.",
   ],
   [
-    "Orientační osa z plochy signálu v I a aVF je +91° proti +68° v sinu. Prahová šířka komplexu je 108 ms.",
-    "The angle estimated from signal areas in I and aVF is +91° versus +68° in sinus rhythm. The complex spans 108 ms at the 0.03 mV threshold.",
+    "Orientační osa z plochy signálu v I a aVF je +117° proti +68° v sinu. Prahová šířka komplexu je 108 ms.",
+    "The angle estimated from signal areas in I and aVF is +117° versus +68° in sinus rhythm. The complex spans 108 ms at the 0.03 mV threshold.",
   ],
   [
     "Předčasná síňová událost v 2152 ms má odlišný tvar vlny P a převede se po 160 ms. Další sinusová událost P se posune na 2986 ms. Okolní intervaly V–V jsou 484 a 834 ms, dohromady méně než dvě výchozí periody. Prahová šířka QRS je 86 ms.",
     "The premature atrial event at 2152 ms produces a differently shaped P wave and conducts after 160 ms. It shifts the next sinus P event to 2986 ms. The surrounding ventricular event intervals (V–V) are 484 and 834 ms, adding up to less than two baseline cycles. The QRS spans 86 ms at the threshold.",
   ],
   [
-    "Intervaly komorových událostí (V–V) kolem PVC jsou 484 a 1184 ms. Součet 1668 ms odpovídá dvěma sinusovým periodám. PVC nemá příčinnou P, při prahu 0,03 mV má šířku 118 ms a ve V1 minimum −1,030 mV.",
-    "The ventricular event intervals (V–V) around the PVC are 484 and 1184 ms. The combined 1668 ms equals two sinus cycles. The PVC has no causal P wave, spans 118 ms at 0.03 mV and reaches −1.030 mV in V1.",
+    "Intervaly komorových událostí (V–V) kolem PVC jsou 484 a 1184 ms. Součet 1668 ms odpovídá dvěma sinusovým periodám. PVC nemá příčinnou P, při prahu 0,03 mV má šířku 140 ms (nad 120 ms) a ve V1 minimum −0,868 mV.",
+    "The ventricular event intervals (V–V) around the PVC are 484 and 1184 ms. The combined 1668 ms equals two sinus cycles. The PVC has no causal P wave, spans 140 ms (above 120 ms) at 0.03 mV and reaches −0.868 mV in V1.",
   ],
   [
-    "Intervaly komorových událostí (V–V) se střídají po 484 a 1184 ms. Změř vzdálenosti kladných vrcholů ve V5. Proč se jednotlivé intervaly liší, ale součet zůstává stejný? Ve V5 vychází 510 a 1158 ms, ve II 494 a 1174 ms. Kladný vrchol PVC nastává později po události V než u běžného komplexu. Obě dvojice dávají 1668 ms. Prahová šířka první extrasystoly je 118 ms.",
-    "The ventricular event intervals (V–V) alternate between 484 and 1184 ms. Measure the distances between positive peaks in V5. Why do the individual intervals differ while the sum stays the same? The distances are 510 and 1158 ms in V5 and 494 and 1174 ms in II. The positive PVC peak occurs later after the V event than the peak of a normal complex. Both pairs add up to 1668 ms. The first ectopic complex spans 118 ms at the threshold.",
+    "Intervaly komorových událostí (V–V) se střídají po 484 a 1184 ms. Změř vzdálenosti kladných vrcholů ve V5. Proč se jednotlivé intervaly liší, ale součet zůstává stejný? Ve V5 vychází 528 a 1140 ms, ve II 506 a 1162 ms. Kladný vrchol PVC nastává později po události V než u běžného komplexu. Obě dvojice dávají 1668 ms. Prahová šířka první extrasystoly je 140 ms.",
+    "The ventricular event intervals (V–V) alternate between 484 and 1184 ms. Measure the distances between positive peaks in V5. Why do the individual intervals differ while the sum stays the same? The distances are 528 and 1140 ms in V5 and 506 and 1162 ms in II. The positive PVC peak occurs later after the V event than the peak of a normal complex. Both pairs add up to 1668 ms. The first ectopic complex spans 140 ms at the threshold.",
   ],
   [
-    "Každý třetí komorový komplex je předčasný. Opakují se intervaly komorových událostí (V–V) 834, 484 a 1184 ms. První extrasystola má prahovou šířku 118 ms.",
-    "Every third ventricular complex is premature. The ventricular event intervals (V–V) repeat at 834, 484 and 1184 ms. The first ectopic complex spans 118 ms at the threshold.",
+    "Každý třetí komorový komplex je předčasný. Opakují se intervaly komorových událostí (V–V) 834, 484 a 1184 ms. První extrasystola má prahovou šířku 140 ms.",
+    "Every third ventricular complex is premature. The ventricular event intervals (V–V) repeat at 834, 484 and 1184 ms. The first ectopic complex spans 140 ms at the threshold.",
   ],
   [
     "Během prvních 6,2 s nemá model samostatné události P. Komorové intervaly kolísají mezi 462 a 952 ms.",
@@ -93,7 +93,7 @@ export const checks = [
     "The V5 R peak rises from 0.874 to 1.392 mV, and the V1 minimum falls from −0.378 to −0.703 mV.",
   ],
   [
-    "Vrchol R ve V1 vzroste z 0,124 na 0,153 mV, minimum je −0,141 mV. Orientační osa se posune z +68° na +77°.",
-    "The V1 R peak rises from 0.124 to 0.153 mV and the minimum is −0.141 mV. The approximate axis shifts from +68° to +77°.",
+    "Vrchol R ve V1 vzroste z 0,124 na 1,027 mV a minimum je jen −0,055 mV, takže R ve V1 jasně převládne nad S. Orientační osa se posune z +68° na +97°.",
+    "The V1 R peak rises from 0.124 to 1.027 mV and the minimum is only −0.055 mV, so R clearly dominates S in V1. The approximate axis shifts from +68° to +97°.",
   ],
 ];

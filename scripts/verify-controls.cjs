@@ -1,10 +1,13 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const path = require("node:path");
-const { pathToFileURL } = require("node:url");
+const http = require("node:http");
+const { createReadStream } = require("node:fs");
 const { launchWebKit } = require("./launch-webkit.cjs");
 
-const target = pathToFileURL(path.resolve(process.argv[2] || "DVK-3D.html")).href;
+// Set in the runner: the built site (dist/) served over HTTP; the simulator lives at #simulator.
+let target;
+const open = (lang) => target + "?lang=" + lang + "#simulator";
 const views = {
   heart: ["Srdce", "Heart", "world"],
   ecg: ["12 svodů", "12 leads", "plot"],
@@ -51,7 +54,7 @@ async function audit(browser, lang, width) {
   };
 
   try {
-    await page.goto(target + "#" + lang);
+    await page.goto(open(lang));
     await timeIs(210);
     assert.equal(await page.getAttribute("html", "lang"), lang);
     const options = await el("case").locator("option").allTextContents();
@@ -167,6 +170,8 @@ async function auditTiming(browser, lang, width) {
   page.setDefaultTimeout(10000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  // "Back to A" asks before discarding run B (UX-023): accept it, as a student would.
+  page.on("dialog", (dialog) => dialog.accept());
   const el = (id) => page.locator("#s-" + id);
   const cs = lang === "cs";
   const av = el("av");
@@ -183,14 +188,14 @@ async function auditTiming(browser, lang, width) {
     assert.match(await timing.textContent(), detail);
   };
   try {
-    await page.goto(target + "#" + lang);
+    await page.goto(open(lang));
     await el("reset").click();
     await el("case").selectOption("13");
     await el("evidencePanel").locator("summary").click();
     const card = await el("evidence").innerText();
     assert.match(card, /V–V[^.]*484[^.]*1184/);
-    assert.match(card, cs ? /V5[^.]*510[^.]*1158/ : /510[^.]*1158[^.]*in V5/);
-    assert.match(card, cs ? /II[^.]*494[^.]*1174/ : /494[^.]*1174[^.]*in II/);
+    assert.match(card, cs ? /V5[^.]*528[^.]*1140/ : /528[^.]*1140[^.]*in V5/);
+    assert.match(card, cs ? /II[^.]*506[^.]*1162/ : /506[^.]*1162[^.]*in II/);
     assert.match(card, cs ? /R–R se na křivce měří/ : /measure R–R between R peaks/);
     for (const [preset, measurement] of [
       ["11", /V–V[^.]*484[^.]*834/],
@@ -206,7 +211,7 @@ async function auditTiming(browser, lang, width) {
     const summary = el("inspector").locator("summary");
     if (await el("inspector").getAttribute("open") === null) await summary.click();
     await el("leadPick").selectOption({ label: "V5" });
-    for (const [start, end, ms] of [[210, 720, "510"], [720, 1878, "1158"], [210, 1878, "834"]]) {
+    for (const [start, end, ms] of [[210, 738, "528"], [738, 1878, "1140"], [210, 1878, "834"]]) {
       await seek(start);
       await el("anchor").click();
       await seek(end);
@@ -275,7 +280,7 @@ async function auditTiming(browser, lang, width) {
       await avIs(300, false, /300 ms.*300 ms/);
     }
     await el("avMode").selectOption("3");
-    await avIs(300, true, /1560 ms.*300 ms/);
+    await avIs(300, true, /1350 ms.*300 ms/);
     await el("avMode").selectOption("0");
     await avIs(300, false, /300 ms.*300 ms/);
     for (const [rh, disabled, detail] of [
@@ -388,6 +393,19 @@ async function auditTiming(browser, lang, width) {
 }
 
 (async () => {
+  const dist = path.resolve(__dirname, "../dist");
+  const types = { ".js": "application/javascript", ".html": "text/html",
+    ".css": "text/css", ".json": "application/json" };
+  const server = http.createServer((req, res) => {
+    const name = new URL(req.url, "http://localhost").pathname;
+    const file = path.join(dist, name === "/" ? "index.html" : name);
+    const stream = createReadStream(file);
+    stream.on("error", () => { res.statusCode = 404; res.end(); });
+    res.setHeader("Content-Type", types[path.extname(file)] || "application/octet-stream");
+    stream.pipe(res);
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  target = "http://127.0.0.1:" + server.address().port + "/";
   const browser = await launchWebKit();
   try {
     for (const [lang, width] of [["cs", 1366], ["en", 1366], ["cs", 320], ["en", 320]]) {
@@ -396,6 +414,7 @@ async function auditTiming(browser, lang, width) {
     }
   } finally {
     await browser.close();
+    server.close();
   }
 })().catch((error) => {
   console.error(error);

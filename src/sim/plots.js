@@ -225,6 +225,11 @@ export function paint(canvas, rs, time, o) {
         line(x, Y(v), x + 4, Y(v), "#6d819a");
         g.fillText(Math.round(v), x + 6, Y(v) + 3);
       });
+      // Axis titles: volume along x, pressure along y.
+      g.fillStyle = "#c3d3e6";
+      g.textAlign = "right";
+      g.fillText("V [ml]", x + W - 6, y + H - 12);
+      g.fillText("P [mmHg]", x + W - 6, y + 15);
       g.restore();
     }
     g.fillStyle = "#e3edf8";

@@ -25,6 +25,10 @@ const chambers = [
 ];
 const ventricular = new Set(["v", "pvc", "vt"]);
 const valveStates = [0, 2, 0, 1, 0];
+// Cardiac output is a mean over whole consecutive cycles spanning at least this
+// long. One cycle scaled to a minute is wrong for uneven rhythms (a premature
+// beat or the pause after it would give 2 or 9 l/min).
+export const outputWindow = 3000;
 
 function upperBound(entries, value, key) {
   let lo = 0,
@@ -140,7 +144,7 @@ export function indexCycles(frame) {
         openingPressure: pressure[eject.i],
         peak,
         peakTime,
-        co: (60 * (edv - esv)) / (end.t - beginning),
+        co: null,
         status: "complete",
         end: end.t,
         boundaries: sequence.map((e) => e.t),
@@ -150,6 +154,29 @@ export function indexCycles(frame) {
         ef: ((edv - esv) / edv) * 100,
       });
     }
+    // Minute output: stroke volumes of consecutive complete cycles around this
+    // one (first the preceding ones, then the following ones at the start of a
+    // recording), divided by their total duration. Null when the chain is
+    // shorter than the window or contains an irregular cycle.
+    const contiguous = (a, b) => a.status === "complete" && b.status === "complete" && a.end === b.start;
+    cycles.forEach((cycle, k) => {
+      if (cycle.status !== "complete") return;
+      let first = k,
+        last = k,
+        span = cycle.end - cycle.start,
+        ejected = cycle.sv;
+      while (span < outputWindow && first > 0 && contiguous(cycles[first - 1], cycles[first])) {
+        first--;
+        span += cycles[first].end - cycles[first].start;
+        ejected += cycles[first].sv;
+      }
+      while (span < outputWindow && last + 1 < cycles.length && contiguous(cycles[last], cycles[last + 1])) {
+        last++;
+        span += cycles[last].end - cycles[last].start;
+        ejected += cycles[last].sv;
+      }
+      cycle.co = span >= outputWindow ? (60 * ejected) / span : null;
+    });
     return cycles;
   });
 }
@@ -342,7 +369,7 @@ export function mountCycle(root, tr, seek) {
           <div><dt><abbr title="${tr("Objem na konci systoly", "End-systolic volume")}">ESV</abbr></dt><dd>${volume(esv)}</dd></div>
           <div><dt><abbr title="${tr("Tepový objem", "Stroke volume")}">SV</abbr></dt><dd>${volume(sv)}</dd></div>
           <div><dt><abbr title="${tr("Ejekční frakce", "Ejection fraction")}">EF</abbr></dt><dd>${number.format(ef)} %</dd></div>
-          <div><dt><abbr title="${tr("Minutový výdej z tohoto cyklu", "Output extrapolated from this cycle")}">CO</abbr></dt><dd>${number.format(cycle.co)} l/min</dd></div>
+          <div><dt><abbr title="${tr("Minutový výdej: průměr z po sobě jdoucích cyklů za asi 3 s a víc. Na začátku záznamu a po vynechaném stahu (blok) se nezobrazí.", "Cardiac output: the mean over consecutive cycles spanning about 3 s or more. Not shown at the start of a recording or after a dropped beat (block).")}">CO</abbr></dt><dd>${cycle.co == null ? "—" : number.format(cycle.co) + " l/min"}</dd></div>
         </dl>
         <small class="cy-load">${tr("Předchozí V–V", "Preceding V–V")} ${cycle.rr == null ? "—" : number.format(cycle.rr) + " ms"} · ${chamber.key === "LV" ? tr("Aorta", "Aorta") : tr("Plicnice", "Pulmonary artery")} ${tr("při otevření", "at opening")} ${number.format(cycle.openingPressure)} mmHg</small>
         ${decay}${bonus}

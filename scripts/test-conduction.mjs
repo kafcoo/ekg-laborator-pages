@@ -42,7 +42,7 @@ for (const erp of [334,335,376,377,380]) {
   assert.deepEqual(timingCautions(r.log[0].c), erp > 376 ? ["rateErp"] : []);
 }
 const escape = simulate({avMode:3, av:350, erp:380});
-assert.deepEqual(times(escape), [0,1560,3120]);
+assert.deepEqual(times(escape), [0,1350,2700,4050]);
 assert(beats(escape).every(e => e.avFrom === null));
 assert.deepEqual(causes(escape), [0,834,1668,2502,3336,4170].map(t=>[t,t,"av"]));
 

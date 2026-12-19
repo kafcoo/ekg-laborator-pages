@@ -167,11 +167,11 @@ const verify = {
   },
   "AV III"(r) {
     regular(atrial(r), 834);
-    regular(ventricular(r), 1560);
+    regular(ventricular(r), 1350);
     assert(ventricular(r).every(e => e.avFrom === null));
     const v = ventricular(r);
     const phase = v.map(({ t }) => t - atrial(r).findLast((p) => p.t <= t).t);
-    assert.deepEqual(phase, [0, 726, 618, 510]);
+    assert.deepEqual(phase, [0, 516, 198, 714, 396]);
   },
   RBBB(r) {
     assert.equal(width(r), 136);
@@ -187,11 +187,11 @@ const verify = {
   },
   LAFB(r) {
     assert.equal(areaAxis(r), -55);
-    assert.equal(width(r), 124);
+    assert.equal(width(r), 110);
   },
   LPFB(r) {
     assert.equal(areaAxis(sinus), 68);
-    assert.equal(areaAxis(r), 91);
+    assert.equal(areaAxis(r), 117);
     assert.equal(width(r), 108);
   },
   PAC(r) {
@@ -236,11 +236,11 @@ const verify = {
     assert.equal(v[3].avFrom, null);
     assert.equal(v[3].interval + v[4].interval, 2 * 834);
     checkPeakTimes(r, v.slice(2, 5), {
-      II: [1874, 2368, 3542],
-      V5: [1878, 2388, 3546],
+      II: [1874, 2380, 3542],
+      V5: [1878, 2406, 3546],
     });
-    assert.equal(width(r, 2312), 118);
-    near(trough(r, "V1", 2312, 2462), -1.03);
+    assert.equal(width(r, 2312), 140);
+    near(trough(r, "V1", 2312, 2462), -0.868);
   },
   Bigeminy(r) {
     ectopy(r, 2, [484, 1184], 644);
@@ -248,15 +248,15 @@ const verify = {
     assert.deepEqual(v.map(({ t }) => t), [160, 644, 1828, 2312]);
     assert.equal(v[2].t - v[0].t, 1668);
     checkPeakTimes(r, v, {
-      II: [206, 700, 1874, 2368],
-      V5: [210, 720, 1878, 2388],
+      II: [206, 712, 1874, 2380],
+      V5: [210, 738, 1878, 2406],
     });
   },
   Trigeminy(r) {
     ectopy(r, 3, [834, 484, 1184], 1478);
     checkPeakTimes(r, ventricular(r).slice(0, 4), {
-      II: [206, 1040, 1534, 2708],
-      V5: [210, 1044, 1554, 2712],
+      II: [206, 1040, 1546, 2708],
+      V5: [210, 1044, 1572, 2712],
     });
   },
   AF(r) {
@@ -332,9 +332,10 @@ const verify = {
     near(trough(sinus, "V1", 160, 260), -0.378);
   },
   RVH(r) {
-    near(peak(r, "V1", 160, 260), 0.153);
-    near(trough(r, "V1", 160, 260), -0.141);
-    assert.equal(areaAxis(r), 77);
+    near(peak(r, "V1", 160, 260), 1.027);
+    near(trough(r, "V1", 160, 260), -0.055);
+    assert(peak(r, "V1", 160, 260) > 5 * -trough(r, "V1", 160, 260), "R/S in V1 > 1");
+    assert.equal(areaAxis(r), 97);
   },
 };
 
@@ -346,7 +347,7 @@ function ectopy(r, period, expectedIntervals, first) {
     assert.equal(e.kind, (i + 1) % period === 0 ? "pvc" : "v");
     if (i > 0) assert.equal(e.interval, expectedIntervals[(i - 1) % period]);
   });
-  assert.equal(width(r, first), 118);
+  assert.equal(width(r, first), 140);
 }
 
 assert.deepEqual(Object.keys(verify), cases);
