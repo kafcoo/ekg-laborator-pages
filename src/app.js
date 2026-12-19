@@ -104,7 +104,7 @@ const navGroups = [
   [tr("Část 1 · Srdce a jeho elektrická aktivita","Part 1 · The heart and its electrical activity"), ["anatomie","vedeni","optika","svody"]],
   [tr("Část 2 · Snímání a analýza EKG","Part 2 · ECG acquisition and analysis"), ["snimani","filtrace","detekce","hrv","atlas"]],
   [tr("3D laboratoř (beta)","3D lab (beta)"), ["simulator"]],
-  [tr("Studium a zkouška","Study and exam"), ["skripta","zkouska","test","zdroje","hra"]],
+  [tr("Studium a zkouška","Study and exam"), ["test","skripta","zkouska","zdroje","hra"]],
 ];
 const grouped = new Set(navGroups.flatMap(([, keys]) => keys));
 const rest = Object.keys(pages).filter(key => !grouped.has(key));
@@ -203,7 +203,7 @@ function conduction(target) {
     ${canvas("cycle", t("Syntetické EKG se synchronizovaným časovým kurzorem"), "tall")}
     <div class="legend">Syntetický průběh · PQ 160 ms · QRS 90 ms</div>
     <div class="controls">${option("play", t("Přehrát cyklus"))}${option("prev", t("Předchozí"))}${option("next", t("Další krok"))}
-    ${select("cycle-speed", t("Tempo"), [["5",t("5× pomaleji")],["10",t("10× pomaleji")],["20",t("20× pomaleji")]])}</div>
+    ${select("cycle-speed", t("Tempo"), [["10",t("10× pomaleji")],["20",t("20× pomaleji")],["50",tr("50× pomaleji","50× slower")]])}</div>
     <label for="clock">Čas v cyklu <output id="clock-value"></output></label><input id="clock" type="range" min="0" max="850" value="0" aria-label="Čas v cyklu v milisekundách">
     ${conductionGuide()}</section></div>
     <section class="card"><div class="card-head"><h2>Co se právě děje</h2><span id="phase-label" class="tag"></span></div>
@@ -271,7 +271,7 @@ function conduction(target) {
 }
 
 function anatomyPage(target) {
-  target.innerHTML = `<div class="stack"><div id="blood-flow"></div>${anatomyExplorer()}<div id="chest-map"></div>
+  target.innerHTML = `<div class="stack">${anatomyExplorer()}<div id="blood-flow"></div><div id="chest-map"></div>
     ${card(t("Anatomie a fyziologie"), noteCards(anatomy))}</div>`;
   mountAnatomyExplorer(target);
   mountChestMap($("chest-map"));
@@ -288,14 +288,14 @@ function rhythmAtlas(target) {
       <label for="compare-case">Druhý rytmus<select id="compare-case">${options}</select></label>
     </div>
     <div class="controls">${option("reveal", t("Zobrazit vysvětlení"))}
-    ${option("swap-rhythms", t("Prohodit rytmy"))}${option("ladder-toggle", t("Otevřít žebříček"))}</div>
+    ${option("swap-rhythms", t("Prohodit rytmy"))}${option("ladder-toggle", t("Otevřít žebříček"))}${option("ladder-draw-jump", tr("Nakresli si sám ↓","Draw your own ↓"))}</div>
     <p class="muted" id="atlas-origin"></p><div id="strips" class="stack"></div></section>
     <section class="card" id="rhythm-explanation" hidden></section>
     <section class="card" id="ladder-panel" hidden><h2>Žebříčkový diagram</h2><p id="ladder-rhythm" class="muted"></p>
     <div class="controls">${option("ladder-back", t("Předchozí vrstva"))}${option("ladder-next", t("Další vrstva"))}</div>
     <p id="ladder-copy" aria-live="polite"></p>${canvas("ladder", t("Žebříček se síňovou, převodní a komorovou úrovní"), "short")}
     ${legend([[colors.accent,t("Pozorovaná P a QRS")], [colors.gold,t("Odvozený převod nebo místo bloku")], [colors.blue,t("Modelový impulz SA uzlu")]])}</section>
-    <div id="rhythm-detective"></div><div id="ladder-draw"></div></div>`;
+    <div id="ladder-draw"></div><div id="rhythm-detective"></div></div>`;
   $("reveal").className = "primary";
   $("case").value = "mobitz1";
   $("compare-case").value = "mobitz2";
@@ -313,7 +313,7 @@ function rhythmAtlas(target) {
   blind.onclick = () => {
     guessing = !guessing;
     blind.textContent = guessing ? tr("Odkrýt názvy","Reveal names") : tr("Hádat rytmus","Guess the rhythm");
-    for (const el of target.querySelectorAll(".atlas-selectors,#swap-rhythms,#ladder-toggle,#reveal")) el.hidden = guessing;
+    for (const el of target.querySelectorAll(".atlas-selectors,#swap-rhythms,#ladder-toggle,#ladder-draw-jump,#reveal")) el.hidden = guessing;
     if (guessing) {
       revealed = ladderOn = false;
       const keys = Object.keys(atlas).filter(k=>k!=="sinus");
@@ -398,6 +398,7 @@ function rhythmAtlas(target) {
   };
   $("reveal").onclick = () => { revealed = !revealed; drawPair(); ladder(); };
   $("ladder-toggle").onclick = () => { ladderOn = !ladderOn; ladder(); };
+  $("ladder-draw-jump").onclick = () => $("ladder-draw").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   $("ladder-next").onclick = () => { level++; ladder(); };
   $("ladder-back").onclick = () => { level--; ladder(); };
   detective = mountRhythmDetective($("rhythm-detective"), { open: key => {

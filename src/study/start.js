@@ -3,10 +3,10 @@ import { tr } from "./study.js";
 import { parts, unitText, units } from "./units/index.js";
 
 const chain = () => [
-  tr("Srdce", "Heart"), tr("Akční potenciál", "Action potential"), tr("Svody", "Leads"),
-  tr("Snímání", "Acquisition"), tr("Filtrace", "Filtering"), tr("Detekce R", "R detection"),
-  "HRV", tr("Arytmie", "Arrhythmias"),
-].map(step => `<li>${step}</li>`).join("");
+  ["anatomie", tr("Srdce", "Heart")], ["optika", tr("Akční potenciál", "Action potential")], ["svody", tr("Svody", "Leads")],
+  ["snimani", tr("Snímání", "Acquisition")], ["filtrace", tr("Filtrace", "Filtering")], ["detekce", tr("Detekce R", "R detection")],
+  ["hrv", "HRV"], ["atlas", tr("Arytmie", "Arrhythmias")],
+].map(([key, step]) => `<li><a href="#${key}">${step}</a></li>`).join("");
 
 const partTitles = () => [
   [tr("Část 1 · Srdce a jeho elektrická aktivita", "Part 1 · The heart and its electrical activity"), tr("zkouškové okruhy 1–7", "exam topics 1–7")],

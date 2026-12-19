@@ -178,7 +178,6 @@ footer { margin-top: 1.4rem; border-top: 1px solid var(--line); padding-top: .85
 }
 .chain { display: flex; flex-wrap: wrap; gap: .38rem; list-style: none; padding: 0; margin: .25rem 0 .85rem; }
 .chain li { padding: .24rem .48rem; border: 1px solid var(--line); border-radius: 5px; }
-.chain li + li { border-left: 2px solid var(--accent); }
 .controls > *, .controls label > select { max-width: 100%; min-width: 0; }
 .controls input[type=checkbox] { flex: none; }
 .jump-group { display: inline-flex; align-items: center; gap: .3rem; flex-wrap: wrap; }
