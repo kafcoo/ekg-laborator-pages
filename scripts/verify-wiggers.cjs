@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const {launchWebKit} = require("./launch-webkit.cjs");
-const {pathToFileURL} = require("node:url");
+const http=require("node:http");
+const {createReadStream}=require("node:fs");
 const path = require("node:path");
 const fs = require("node:fs");
 (async()=>{
@@ -9,6 +10,18 @@ const fs = require("node:fs");
   const {indexCycles,cycleAt}=await import("../src/sim/cycle.js");
   const {runCoupled}=await import("../src/sim/coupled.js");
   const src=JSON.parse(fs.readFileSync(path.resolve(__dirname,"../assets/sim/sources.json")));
+  const dist=path.resolve("dist");
+  const server=http.createServer((req,res)=>{
+    const name=new URL(req.url,"http://localhost").pathname;
+    const file=path.join(dist,name==="/"?"index.html":name);
+    const types={".js":"application/javascript",".html":"text/html",".css":"text/css",".json":"application/json"};
+    const stream=createReadStream(file);
+    stream.on("error",()=>{res.statusCode=404;res.end();});
+    res.setHeader("Content-Type",types[path.extname(file)]||"application/octet-stream");
+    stream.pipe(res);
+  });
+  await new Promise(r=>server.listen(0,"127.0.0.1",r));
+  const base="http://127.0.0.1:"+server.address().port+"/";
   const b=await launchWebKit();
   try {
     for(const [width,lang] of [[1366,"cs"],[390,"en"]]) {
@@ -35,7 +48,7 @@ const fs = require("node:fs");
         };
       });
       const el=id=>p.locator("#s-"+id);
-      await p.goto(pathToFileURL(path.resolve(process.argv[2])).href+"#"+lang);
+      await p.goto(base+"?lang="+lang+"#simulator");
       const ready=()=>p.waitForFunction(()=>document.querySelector("#s-status")?.textContent.includes("2 ms"));
       await ready();
       let frames,cycles,checks=0;
@@ -43,6 +56,7 @@ const fs = require("node:fs");
         const logs=[a,b].map(c=>[{t:0,c:{...defaults,...c}}]);
         frames=logs.map(log=>run(src,log,0,15800));
         cycles=frames.map(indexCycles);
+        if(await el("tablibrary").isHidden())await el("more").click();
         await el("tablibrary").click();
         await el("import").setInputFiles({name:"s4.json",mimeType:"application/json",
           buffer:Buffer.from(JSON.stringify({version:1,time:1000,max:5000,logs}))});
@@ -122,5 +136,5 @@ const fs = require("node:fs");
       console.log(width,lang,checks,"A/B cursor checks, 4 chambers, Wiggers and PV, peak keyboard jump OK");
       await p.close();
     }
-  }finally{await b.close();}
+  }finally{await b.close();server.close();}
 })().catch(e=>{console.error(e.stack.slice(0,1500));process.exitCode=1;});

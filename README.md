@@ -1,6 +1,6 @@
 # EKG laboratoř pro MPC-DVK
 
-Česko-anglická výuková aplikace k převodnímu systému, svodům, rytmům a zpracování EKG. Učivo a zdroje jsou propojené s oběma stranami zkouškových okruhů přímo v aplikaci. Atlas používá syntetické rytmové proužky, filtrace měření ze cvičení a optické mapování pořízená data izolovaného srdce.
+Česko-anglická výuková aplikace k převodnímu systému, svodům, rytmům a zpracování EKG. Funguje jako průvodce předmětem: úvodní stránka **Start** vede přes 9 jednotek podle obou částí zkouškových okruhů (od anatomie po arytmie). Každá jednotka má cíle, minimum základů, klíčové pojmy CZ → EN, úkoly v laboratoři, vazbu na cvičení z Moodlu a další krok. Atlas používá syntetické rytmové proužky, filtrace měření ze cvičení a optické mapování pořízená data izolovaného srdce.
 
 ## Skripta ke zkoušce
 
@@ -11,7 +11,7 @@ Po sestavení aplikace spustíš kontrolu obou jazykových verzí v projektovém
 ## Spuštění
 
 ```bash
-cd ekg-laborator
+cd "04 - Web EKG laborator"   # složka s tímto README
 python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
@@ -24,15 +24,19 @@ Otevři [EKG laboratoř na localhostu](http://127.0.0.1:8765/). Stačí moderní
 - `games/` obsahuje samostatnou stránku EKG Surfers. Z aplikace ji otevřeš na záložce **Hra EKG Surfers**. Hra načítá Three.js a písma z internetu.
 - `assets/` obsahuje ilustrace a `data/` připravená měření a signály.
 - `scripts/` obsahuje kontroly a skript pro obnovu výukových dat. Protokol kontroly je v `docs/`.
+- Návod k 3D laboratoři (`#simulator`), původ dat a licence jsou v [docs/SIMULATOR.md](docs/SIMULATOR.md).
 
 ## Práce s lekcemi
 
+- **Start a jednotky.** Mapa předmětu jako řetězec srdce → svody → měření → filtrace → detekce R → HRV → arytmie. Každý krok je odkaz na jednotku, jednotky na sebe navazují tlačítkem „Další jednotka“.
 - **Převodní systém a anatomie.** Krokování synchronizuje vlnu aktivace ve svalovině s kurzorem na syntetickém EKG. V anatomickém řezu lze přiblížit části srdce a zjistit jejich názvy a funkce. Samostatná mapa ukazuje tok krve a stav chlopní.
 - **Atlas.** Vyber libovolné dva z 28 příkladů a porovnej jejich průběhy na společné časové ose. Po vlastním rozboru otevři tabulku intervalů, detail vybraných stahů, vysvětlení a žebříčkový diagram pro první rytmus.
 - **Svody a snímání.** Otoč elektrickou osu, přepni Cabrerovo pořadí a vyzkoušej vliv CMRR na průnik brumu.
 - **Zpracování signálu.** Porovnej filtry, kroky výukové adaptace Pan–Tompkinsova detektoru a detekce metodou Hamilton. Tlačítko u detekce přenese zvolené značky do lekce HRV.
 - **HRV a optika.** Zkus chybějící R, ektopický stah, histogram, Poincarého graf a spektrum ze syntetických NN. U kamery vyber pixel a odliš měřená data od odvozené aktivace.
-- **Procvičování.** Tři neanotované proužky a 12 otázek s vysvětlením odpovědí.
+- **Procvičování.** Čtyři testy A–D (z každé jednotky jedna otázka a tři souhrnné, s vysvětlením a skóre) a tři neanotované proužky.
+- **Interaktivní pokusy.** Detektiv původu arytmie a detektiv osy, vzorkování a aliasing, poslechová místa a povodí koronárií, posun spektra VSD, dýchání a pásma HRV, pevný a adaptivní práh, kreslení vlastního laddergramu.
+- **3D laboratoř (beta).** Experimentální model srdce v trupu, který propojuje šíření vzruchu, 12 svodů a oběh s PV smyčkami. Začíná pruhem „Začni tady“, jednotky do něj vedou odkazy. Návod a meze modelu jsou v [docs/SIMULATOR.md](docs/SIMULATOR.md).
 - **Otázky ke zkoušce.** Čtrnáct rozbalovacích vzorových odpovědí v češtině a angličtině v pořadí podle zkouškových okruhů. Každá odpověď odkazuje na související lekci a uvádí použité podklady.
 
 ## Kontrola a přepočet dat

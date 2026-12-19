@@ -1,9 +1,11 @@
 const assert = require("node:assert/strict");
 const path = require("node:path");
-const { pathToFileURL } = require("node:url");
+const http = require("node:http");
+const { createReadStream } = require("node:fs");
 const { launchWebKit } = require("./launch-webkit.cjs");
 
-const target = pathToFileURL(path.resolve(process.argv[2] || "DVK-3D.html")).href;
+// Set in the runner: the built site (dist/) served over HTTP; the simulator lives at #simulator.
+let target;
 const layouts = [
   { width: 320, height: 640 },
   { width: 390, height: 844 },
@@ -62,12 +64,13 @@ async function audit(browser, lang, viewport) {
   const el = (key) => page.locator("#s-" + key);
   const tap = (key) => el(key).tap();
   try {
-    await page.goto(target + "#" + lang);
+    await page.goto(target + "?lang=" + lang + "#simulator");
     await page.waitForFunction(
       () => document.querySelector("#s-status")?.textContent.includes("2 ms"),
     );
     assert.equal(await page.locator("html").getAttribute("lang"), lang);
-    assert.equal(await page.locator("#sim .sTabs button").count(), tabs.length);
+    // + "Advanced" toggle and the hidden "Start here" re-open button
+    assert.equal(await page.locator("#sim .sTabs button").count(), tabs.length + 2);
     await page.evaluate(() => {
       document.querySelector("#s-expert").addEventListener("touchstart", (event) => {
         if (event.isTrusted) event.currentTarget.dataset.touchTest = "received";
@@ -78,6 +81,7 @@ async function audit(browser, lang, viewport) {
     assert(await el("advanced").isVisible());
 
     for (const tab of tabs) {
+      if (await el("tab" + tab).isHidden()) await tap("more");
       await tap("tab" + tab);
       assert.equal(await page.locator("#sim").getAttribute("data-tab"), tab);
       assert.equal(await page.locator("#sim .sTabs [aria-pressed=true]").count(), 1);
@@ -131,6 +135,19 @@ async function audit(browser, lang, viewport) {
 }
 
 (async () => {
+  const dist = path.resolve("dist");
+  const server = http.createServer((req, res) => {
+    const name = new URL(req.url, "http://localhost").pathname;
+    const file = path.join(dist, name === "/" ? "index.html" : name);
+    const types = { ".js": "application/javascript", ".html": "text/html",
+      ".css": "text/css", ".json": "application/json" };
+    const stream = createReadStream(file);
+    stream.on("error", () => { res.statusCode = 404; res.end(); });
+    res.setHeader("Content-Type", types[path.extname(file)] || "application/octet-stream");
+    stream.pipe(res);
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  target = "http://127.0.0.1:" + server.address().port + "/";
   const browser = await launchWebKit();
   const failures = [];
   try {
@@ -145,6 +162,7 @@ async function audit(browser, lang, viewport) {
     assert.equal(failures.length, 0, failures.join("\n"));
   } finally {
     await browser.close();
+    server.close();
   }
 })().catch((error) => {
   console.error(error);
